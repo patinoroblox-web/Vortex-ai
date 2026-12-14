@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap');
 :root{--ink:#263329;--muted:#858d82;--line:#e7e8df;--paper:#f7f7f1;--white:#fffefa;--green:#315b43;--green2:#456e51;--sage:#dfe8dc;--peach:#f0c8ad}
 *{box-sizing:border-box}
 .fb-shell{min-height:100vh;display:flex;background:var(--paper);color:var(--ink);font-family:'DM Sans',sans-serif}
@@ -243,3 +243,44 @@
 @media(max-width:760px){.fb-orbit-scene{left:0;top:0;transform:scale(.7);transform-origin:top left;opacity:.95}.fb-showcase-grid{grid-template-columns:1fr 1fr}.fb-showcase-card{min-height:155px}.fb-showcase-card:last-child{grid-column:1/-1;min-height:145px}.fb-showcase-heading{align-items:flex-start;flex-direction:column}.fb-showcase-tag{display:none}}
 @media(max-width:420px){.fb-creative-showcase{padding:13px}.fb-showcase-grid{gap:7px}.fb-showcase-card{min-height:135px}.fb-showcase-card:last-child{min-height:125px}.fb-showcase-caption b{font-size:11px}.fb-orbit-scene{left:-12px;top:2px;transform:scale(.58)}}
 @media(prefers-reduced-motion:reduce){.fb-orbit-scene,.fb-orbit-core,.fb-orbit-ring,.fb-orbit-dot,.fb-showcase-orb{animation:none!important}}
+
+
+/* Typography system — confident, editorial, and less template-like */
+.fb-shell{font-family:'Plus Jakarta Sans','DM Sans',sans-serif;font-feature-settings:"ss01" on,"cv11" on}
+.fb-shell button,.fb-shell input,.fb-shell textarea,.fb-shell select{font-family:inherit}
+.fb-brand{font-family:'Space Grotesk',sans-serif;font-weight:700;letter-spacing:-1.35px;font-size:23px}
+.fb-brand-sub{font-family:'Plus Jakarta Sans',sans-serif;font-size:8px;letter-spacing:2.3px;font-weight:800}
+.fb-workspace-label,.fb-nav-label{font-size:9px;letter-spacing:1.8px;font-weight:800}
+.fb-page-switch b,.fb-profile b{font-size:10px;font-weight:700;letter-spacing:-.15px}
+.fb-page-switch small,.fb-profile small{font-size:9px;letter-spacing:.05px}
+.fb-nav{font-size:12px;font-weight:600;letter-spacing:-.18px}
+.fb-nav-icon{font-size:16px}
+.fb-top{backdrop-filter:blur(18px)}
+.fb-crumb,.fb-slash{font-size:11px;font-weight:600;letter-spacing:.1px}
+.fb-top-left strong{font-size:11px;font-weight:800;letter-spacing:-.2px}
+.fb-workspace-status{font-size:10px;font-weight:600}
+.fb-connect,.fb-primary{font-size:10px;font-weight:800;letter-spacing:.1px}
+.fb-content{letter-spacing:-.12px}
+.fb-eyebrow,.fb-overline{font-family:'Space Grotesk',sans-serif;font-size:9px;font-weight:700;letter-spacing:2px}
+.fb-heading-row h1{font-family:'Space Grotesk','Plus Jakarta Sans',sans-serif;font-size:clamp(34px,4.1vw,52px);font-weight:600;letter-spacing:-2.8px;line-height:1.02}
+.fb-heading-row h1 em{font-family:'Instrument Serif',Georgia,serif;font-style:italic;letter-spacing:-1.8px}
+.fb-heading-row p{max-width:560px;font-size:12px;line-height:1.8;font-weight:500;letter-spacing:-.12px}
+.fb-hero h2,.fb-showcase-heading h3{font-family:'Space Grotesk',sans-serif;letter-spacing:-1.4px}
+.fb-hero h2{font-weight:600}
+.fb-hero-copy p{font-size:12px;line-height:1.8;letter-spacing:-.12px}
+.fb-hero-kicker{font-family:'Space Grotesk',sans-serif;font-size:9px;font-weight:700;letter-spacing:1.7px}
+.fb-hero-foot{font-size:9px;font-weight:600;letter-spacing:.15px}
+.fb-showcase-heading h3{font-size:21px;font-weight:600;letter-spacing:-1px}
+.fb-showcase-heading p{font-size:10px;font-weight:500;line-height:1.65}
+.fb-showcase-tag{font-family:'Space Grotesk',sans-serif;font-size:8px;font-weight:700;letter-spacing:1.25px}
+.fb-showcase-caption b{font-family:'Space Grotesk',sans-serif;font-size:14px;font-weight:600;letter-spacing:-.45px}
+.fb-showcase-caption small{font-size:9px;font-weight:500;letter-spacing:.05px}
+.fb-showcase-index{font-family:'Space Grotesk',sans-serif;font-size:8px;font-weight:700;letter-spacing:1.15px}
+.fb-sidebar-tip b{font-size:10px;font-weight:800;letter-spacing:-.2px}
+.fb-sidebar-tip small{font-size:9px;line-height:1.55}
+.fb-back{font-size:10px;font-weight:600}
+.fb-heading-row,.fb-hero,.fb-creative-showcase{font-optical-sizing:auto}
+.fb-shell h2,.fb-shell h3{font-family:'Space Grotesk','Plus Jakarta Sans',sans-serif;letter-spacing:-.8px}
+.fb-shell p{ text-wrap:pretty }
+.fb-shell button{letter-spacing:.05px}
+@media(max-width:760px){.fb-heading-row h1{font-size:clamp(32px,9vw,43px);letter-spacing:-2px}.fb-showcase-heading h3{font-size:19px}}
