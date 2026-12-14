@@ -170,6 +170,12 @@ export default function Home() {
         <div className={`conversation ${messages.length ? "has-messages" : ""}`}>
           {messages.length === 0 ? (
             <div className="welcome">
+              <div className="chat-ambient" aria-hidden="true">
+                <div className="ambient-orbit orbit-a"></div><div className="ambient-orbit orbit-b"></div>
+                <div className="ambient-core"><span>v</span><i></i></div>
+                <div className="ambient-chip chip-left"><small>IDEAS</small><b>Explore freely</b><span>✳</span></div>
+                <div className="ambient-chip chip-right"><small>FOCUS</small><b>Make progress</b><span>↗</span></div>
+              </div>
               <div className="welcome-kicker">A CLEARER WAY TO THINK THINGS THROUGH</div>
               <h1>What’s on your mind?</h1>
               <p className="welcome-copy">Ask a question, work through an idea, or get a first draft started.</p>
