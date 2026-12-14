@@ -101,6 +101,11 @@ export default function TradingLab() {
         </form>
 
 
+        <section style={{ ...panel, marginTop: 20, display:"flex", alignItems:"center", justifyContent:"space-between", gap:14, flexWrap:"wrap" }}>
+          <div><div style={{color:"#55765d",fontSize:12,fontWeight:700,letterSpacing:1}}>WATCH THE TEST RUN</div><h2 style={{margin:"7px 0 4px",fontSize:20}}>Live Backtesting Chat</h2><p style={{color:"var(--muted, #a1a1aa)",fontSize:13,margin:0,lineHeight:1.5}}>Replay historical candles and watch Vortex narrate demo entries, stop-losses and take-profits.</p></div>
+          <a href="/trading-lab/live" style={{display:"inline-block",padding:"12px 16px",borderRadius:11,background:"#55765d",color:"white",fontWeight:700,textDecoration:"none",fontSize:13}}>Open live replay →</a>
+        </section>
+
         <section style={{ ...panel, marginTop: 20, display:"grid", gap:14 }}>
           <div>
             <div style={{color:"#55765d",fontSize:12,fontWeight:700,letterSpacing:1}}>HISTORICAL SIMULATION · EURUSD M5</div>
