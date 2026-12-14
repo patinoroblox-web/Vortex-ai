@@ -139,6 +139,7 @@ export default function Home() {
         <div className="sidebar-label">WORKSPACE</div>
         <a className="nav-link active" href="/"><span>▤</span> Conversations</a>
         <button className={`nav-link ${workflowOpen ? "active" : ""}`} onClick={() => setWorkflowOpen(!workflowOpen)}><span>⌘</span> Quick tools <span className="nav-count">6</span></button>
+        <a className="nav-link" href="/trading-lab"><span>↗</span> Trading Lab <span className="nav-count">New</span></a>
         <a className="nav-link" href="/pricing"><span>◇</span> Plans</a>
         <div className="sidebar-label recent-label">RECENT</div>
         <input className="history-search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search chats" aria-label="Search chats" />
