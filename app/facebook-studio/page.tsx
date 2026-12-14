@@ -4,16 +4,14 @@ import { useMemo, useState } from "react";
 import "./facebook.css";
 
 type Draft = { id: number; title: string; channel: string; status: string; date: string; body: string };
-
 const initialDrafts: Draft[] = [
   { id: 1, title: "A little reminder to keep going", channel: "Facebook Page", status: "Scheduled", date: "Today · 7:30 PM", body: "Small steps still move you forward. Keep showing up." },
   { id: 2, title: "Behind the scenes: new product", channel: "Facebook Page", status: "Draft", date: "Not scheduled", body: "A first look at what we've been working on." },
   { id: 3, title: "Weekend community question", channel: "Facebook Page", status: "Needs review", date: "Tomorrow · 10:00 AM", body: "What's one thing you're looking forward to this weekend?" },
 ];
-
 const nav = [
-  ["Overview", "⌂"], ["Create content", "✎"], ["Calendar", "▦"], ["Reels & video", "▶"], ["Inbox", "✉"], ["Insights", "⌁"], ["Automations", "⟳"]
-];
+  ["Overview", "⌂"], ["Create content", "＋"], ["Calendar", "▦"], ["Reels & video", "▷"], ["Inbox", "✉"], ["Insights", "⌁"], ["Automations", "↗"]
+] as const;
 
 export default function FacebookStudio() {
   const [active, setActive] = useState("Overview");
@@ -21,11 +19,11 @@ export default function FacebookStudio() {
   const [topic, setTopic] = useState("");
   const [caption, setCaption] = useState("");
   const [notice, setNotice] = useState("");
-  const [connected, setConnected] = useState(false);
   const [goal, setGoal] = useState("Grow engagement");
+  const [mobileNav, setMobileNav] = useState(false);
   const [busy, setBusy] = useState(false);
-
   const scheduled = useMemo(() => drafts.filter(d => d.status === "Scheduled").length, [drafts]);
+  const draftCount = drafts.filter(d => d.status === "Draft").length;
 
   function generate() {
     if (!topic.trim()) { setNotice("Add a topic first."); return; }
@@ -33,90 +31,90 @@ export default function FacebookStudio() {
     const subject = topic.trim().replace(/[.!?]+$/, "");
     setCaption(`Here's something worth sharing: ${subject}.\n\nEvery small step counts. What do you think? Share your thoughts below.\n\n#Community #DailyInspiration`);
     setBusy(false);
-    setNotice("Draft generated. Review it before publishing.");
+    setNotice("Your first draft is ready. Give it a quick review.");
   }
-
   function saveDraft() {
-    if (!caption.trim()) { setNotice("Create or write a caption first."); return; }
+    if (!caption.trim()) { setNotice("Write or generate a caption first."); return; }
     setDrafts(current => [{ id: Date.now(), title: topic.trim() || "New Facebook post", channel: "Facebook Page", status: "Draft", date: "Not scheduled", body: caption }, ...current]);
     setNotice("Saved to your draft list.");
     setActive("Overview");
   }
-
   function scheduleDraft(id: number) {
     setDrafts(current => current.map(d => d.id === id ? { ...d, status: "Scheduled", date: "Tomorrow · 9:00 AM" } : d));
-    setNotice("Added to the demo schedule. Facebook publishing is not connected yet.");
+    setNotice("Added to the sample schedule. Connect Meta to publish for real.");
   }
+  const changePage = (name: string) => { setActive(name); setMobileNav(false); };
 
   return (
     <main className="fb-shell">
-      <aside className="fb-sidebar">
-        <a href="/" className="fb-brand"><span className="fb-logo">v</span><span>vortex<span className="fb-brand-sub">SOCIAL STUDIO</span></span></a>
-        <div className="fb-workspace-label">WORKSPACE</div>
-        {nav.map(([label, icon]) => <button key={label} onClick={() => setActive(label)} className={`fb-nav ${active === label ? "selected" : ""}`}><span>{icon}</span>{label}{label === "Inbox" && <i>3</i>}</button>)}
+      <aside className={`fb-sidebar ${mobileNav ? "fb-sidebar-open" : ""}`}>
+        <a href="/" className="fb-brand"><span className="fb-logo">v.</span><span>vortex<span className="fb-brand-sub">SOCIAL DESK</span></span></a>
+        <div className="fb-workspace-label">PUBLISHING WORKSPACE</div>
+        <div className="fb-page-switch"><span className="fb-page-avatar">f</span><span><b>My Facebook Page</b><small>Not connected yet</small></span><span className="fb-chevron">⌄</span></div>
+        <div className="fb-nav-label">WORKSPACE</div>
+        <nav className="fb-nav-list">{nav.map(([label, icon]) => <button key={label} onClick={() => changePage(label)} className={`fb-nav ${active === label ? "selected" : ""}`}><span className="fb-nav-icon">{icon}</span><span>{label}</span>{label === "Inbox" && <i>3</i>}{label === active && <b className="fb-nav-marker"/>}</button>)}</nav>
         <div className="fb-sidebar-bottom">
-          <div className="fb-plan"><span className="fb-plan-dot"/> Workspace preview <small>Connect a Page to unlock publishing</small></div>
-          <a href="/" className="fb-back">← Back to Vortex</a>
+          <div className="fb-sidebar-tip"><span className="fb-tip-icon">✳</span><div><b>A steadier rhythm.</b><small>Plan a little. Publish consistently.</small></div></div>
+          <a href="/" className="fb-back">← &nbsp; Back to Vortex</a>
+          <div className="fb-profile"><span className="fb-profile-avatar">V</span><span><b>Vortex workspace</b><small>Starter workspace</small></span><span className="fb-dots">•••</span></div>
         </div>
       </aside>
-
+      {mobileNav && <button className="fb-scrim" aria-label="Close navigation" onClick={() => setMobileNav(false)}/>}
       <section className="fb-main">
         <header className="fb-top">
-          <div><span className="fb-crumb">Workspace /</span> <strong>{active}</strong></div>
-          <div className="fb-top-right"><span className="fb-status"><i/> Demo workspace</span><button className="fb-connect" onClick={() => setNotice("Facebook connection needs Meta OAuth setup and your approval in the official Facebook login window.")}>Connect Facebook Page</button></div>
+          <div className="fb-top-left"><button className="fb-menu-toggle" onClick={() => setMobileNav(v => !v)} aria-label="Open navigation">☰</button><span className="fb-crumb">Social desk</span><span className="fb-slash">/</span><strong>{active}</strong></div>
+          <div className="fb-top-right"><span className="fb-workspace-status"><i/> Preview mode</span><button className="fb-connect" onClick={() => setNotice("Meta connection requires the official Facebook authorization flow and approved permissions.")}>Connect a Page <span>↗</span></button></div>
         </header>
-
-        <div className="fb-content">
+        <div className="fb-content" key={active}>
           <div className="fb-heading-row">
-            <div><div className="fb-eyebrow">YOUR SOCIAL WORKSPACE</div><h1>{active === "Overview" ? "Make every post count." : active}</h1><p>Plan, create and understand your Facebook content from one calm workspace.</p></div>
-            <button className="fb-primary" onClick={() => setActive("Create content")}>＋ Create content</button>
+            <div><div className="fb-eyebrow">MONDAY, DECEMBER 14 <span>·</span> YOUR SOCIAL DESK</div><h1>{active === "Overview" ? <>Good work starts<br/><em>with a good plan.</em></> : active}</h1><p>{active === "Overview" ? "A clear view of what’s ready, what’s next, and what needs your attention." : "Everything you need to keep your Facebook content moving."}</p></div>
+            <button className="fb-primary" onClick={() => changePage("Create content")}><span>＋</span> New post</button>
           </div>
 
           {active === "Overview" && <>
             <div className="fb-hero">
-              <div><span className="fb-hero-tag">VORTEX SOCIAL ENGINE</span><h2>Your content workflow,<br/>connected in one place.</h2><p>Turn an idea into a polished post, prepare a Reel, review your calendar and learn what your audience responds to.</p><button onClick={() => setActive("Create content")}>Create your first post <span>→</span></button></div>
-              <div className="fb-orbit"><div className="fb-orbit-core">v</div><span className="orbit-node node-one">✎</span><span className="orbit-node node-two">▶</span><span className="orbit-node node-three">⌁</span><span className="orbit-node node-four">⟳</span></div>
+              <div className="fb-hero-copy"><div className="fb-hero-kicker"><span/> YOUR NEXT GOOD POST</div><h2>One idea can go<br/>a long way.</h2><p>Shape it into a post, turn it into a Reel, and keep your publishing rhythm in one place.</p><button onClick={() => changePage("Create content")}>Start creating <span>↗</span></button></div>
+              <div className="fb-hero-art" aria-hidden="true"><div className="fb-art-sun"/><div className="fb-art-card fb-art-card-back"><span>POST IDEA</span><b>Make it<br/>memorable.</b><i>✳</i></div><div className="fb-art-card fb-art-card-front"><div className="fb-art-card-top"><span className="fb-art-avatar">v</span><span>YOUR PAGE</span><i>•••</i></div><div className="fb-art-lines"><i/><i/><i/></div><div className="fb-art-image"><span>✳</span><b>CREATE<br/>SOMETHING<br/>GOOD.</b></div><div className="fb-art-actions">♡ &nbsp; ◯ &nbsp; ↗</div></div><span className="fb-art-sticker">MAKE<br/>WAVES ↗</span></div>
+              <div className="fb-hero-foot"><span>01</span><span>IDEA → DRAFT → PUBLISH</span><span>YOUR CREATIVE ROUTINE</span></div>
             </div>
-            <div className="fb-metrics">
-              <div className="fb-metric"><span>CONTENT DRAFTS</span><strong>{drafts.filter(d => d.status === "Draft").length.toString().padStart(2,"0")}</strong><small>Ready for review</small></div>
-              <div className="fb-metric"><span>SCHEDULED POSTS</span><strong>{scheduled.toString().padStart(2,"0")}</strong><small>In your demo calendar</small></div>
-              <div className="fb-metric"><span>CHANNELS</span><strong>{connected ? "01" : "00"}</strong><small>{connected ? "Page connected" : "No Page connected"}</small></div>
-              <div className="fb-metric"><span>WORKFLOWS</span><strong>04</strong><small>Automation templates</small></div>
+            <div className="fb-overview-grid">
+              <section className="fb-stat-panel">
+                <div className="fb-section-heading"><div><span className="fb-overline">AT A GLANCE</span><h3>Your content, in motion.</h3></div><span className="fb-today">THIS WEEK</span></div>
+                <div className="fb-stats">
+                  <div className="fb-stat"><span className="fb-stat-symbol">▤</span><small>DRAFTS</small><strong>{String(draftCount).padStart(2,"0")}</strong><i>Ready to refine</i></div>
+                  <div className="fb-stat"><span className="fb-stat-symbol">◷</span><small>SCHEDULED</small><strong>{String(scheduled).padStart(2,"0")}</strong><i>In sample calendar</i></div>
+                  <div className="fb-stat"><span className="fb-stat-symbol">◎</span><small>CONNECTED PAGES</small><strong>00</strong><i>Connect to get started</i></div>
+                </div>
+                <div className="fb-week-strip"><span>YOUR WEEKLY RHYTHM</span><div className="fb-week-bars">{[35,65,46,85,55,26,42].map((h,i)=><div key={i} className={i===3?"today":""}><i style={{height:h+"%"}}/><small>{"MTWTFSS"[i]}</small></div>)}</div><small className="fb-chart-caption">A little consistency goes a long way.</small></div>
+              </section>
+              <section className="fb-next-panel"><div className="fb-section-heading"><div><span className="fb-overline">UP NEXT</span><h3>Keep the momentum.</h3></div><span className="fb-next-number">02</span></div><div className="fb-next-item"><span className="fb-next-icon">✎</span><div><b>Polish your next draft</b><small>Give your idea a clear hook and a human voice.</small></div><button onClick={() => changePage("Create content")}>↗</button></div><div className="fb-next-item"><span className="fb-next-icon peach">▦</span><div><b>Make room in the calendar</b><small>Choose a time your audience is around.</small></div><button onClick={() => changePage("Calendar")}>↗</button></div><div className="fb-next-note"><span>✳</span> Your best content starts with a real point of view.</div></section>
             </div>
-            <div className="fb-section-head"><div><h3>Content pipeline</h3><p>Keep every idea moving toward publication.</p></div><button onClick={() => setActive("Calendar")}>Open calendar →</button></div>
+            <div className="fb-section-heading fb-pipeline-heading"><div><span className="fb-overline">THE WORK IN PROGRESS</span><h3>Content pipeline</h3><p>Every post has a place. Keep the good ideas moving.</p></div><button className="fb-text-button" onClick={() => changePage("Calendar")}>View calendar ↗</button></div>
             <div className="fb-table">
-              <div className="fb-table-head"><span>POST</span><span>CHANNEL</span><span>STATUS</span><span>WHEN</span><span/></div>
-              {drafts.map(d => <div className="fb-table-row" key={d.id}><div className="fb-post-title"><span className="fb-post-icon">▤</span><strong>{d.title}</strong></div><span>{d.channel}</span><span><b className={`fb-pill ${d.status.toLowerCase().replaceAll(" ","-")}`}>{d.status}</b></span><span>{d.date}</span><button onClick={() => d.status !== "Scheduled" && scheduleDraft(d.id)}>{d.status === "Scheduled" ? "•••" : "Schedule"}</button></div>)}
+              <div className="fb-table-head"><span>CONTENT</span><span>DESTINATION</span><span>STATUS</span><span>PLANNED FOR</span><span/></div>
+              {drafts.map((d,i)=><div className="fb-table-row" key={d.id} style={{animationDelay:(i*.06)+"s"}}><div className="fb-post-title"><span className="fb-post-icon">{i===0?"✳":i===1?"▧":"◌"}</span><span><b>{d.title}</b><small>Facebook post · Caption</small></span></div><span>{d.channel}</span><span><b className={`fb-pill ${d.status.toLowerCase().replaceAll(" ","-")}`}>{d.status}</b></span><span>{d.date}</span><button className="fb-row-action" onClick={() => d.status !== "Scheduled" && scheduleDraft(d.id)}>{d.status === "Scheduled" ? "•••" : "Schedule ↗"}</button></div>)}
             </div>
-            <div className="fb-section-head automation-head"><div><h3>Automation shortcuts</h3><p>Useful workflows for a consistent posting rhythm.</p></div></div>
-            <div className="fb-shortcuts">
-              {[
-                ["✦","Idea to post","Generate a caption and post concept from one topic.","Create content"],
-                ["▶","Reel production","Plan a short-form video with a hook and scene list.","Reels & video"],
-                ["▦","Weekly planner","Organize drafts into a simple publishing calendar.","Calendar"],
-                ["⌁","Performance review","Turn engagement data into next-step ideas.","Insights"]
-              ].map(([icon,title,desc,target]) => <button className="fb-shortcut" key={title} onClick={() => setActive(target)}><span>{icon}</span><strong>{title}</strong><small>{desc}</small><i>→</i></button>)}
-            </div>
+            <div className="fb-bottom-note"><span>✳</span><p><b>Make it yours.</b> Vortex helps with the busywork. Your taste, timing and final say stay yours.</p></div>
           </>}
 
           {active === "Create content" && <div className="fb-create-grid">
-            <section className="fb-panel"><div className="fb-panel-title"><span>01 / CONTENT BRIEF</span><h2>Start with an idea.</h2><p>Tell Vortex what you want your audience to see.</p></div><label>What is your post about?</label><textarea value={topic} onChange={e => setTopic(e.target.value)} placeholder="e.g. A new product launch, a weekend reminder, a behind-the-scenes story…" rows={4}/><label>Primary goal</label><select value={goal} onChange={e => setGoal(e.target.value)}><option>Grow engagement</option><option>Promote a product</option><option>Build community</option><option>Share information</option></select><button className="fb-primary full" onClick={generate} disabled={busy}>{busy ? "Creating…" : "✦ Generate caption"}</button><small className="fb-note">This creates an editable starting draft. Review claims, images and links before publishing.</small></section>
-            <section className="fb-panel fb-preview-panel"><div className="fb-panel-title"><span>02 / POST PREVIEW</span><h2>Make it yours.</h2><p>Edit the caption before saving it to your drafts.</p></div><div className="fb-preview"><div className="fb-preview-head"><span className="fb-preview-avatar">v</span><div><strong>Your Facebook Page</strong><small>Preview · Just now</small></div><span>•••</span></div><textarea value={caption} onChange={e => setCaption(e.target.value)} placeholder="Your generated caption will appear here…" rows={9}/><div className="fb-preview-foot">♡ Like　　◯ Comment　　↗ Share</div></div><button className="fb-primary full" onClick={saveDraft}>Save to drafts</button></section>
+            <section className="fb-panel"><div className="fb-panel-title"><span className="fb-overline">01 — THE BRIEF</span><h2>What are we sharing?</h2><p>Start with a thought, a moment, or something worth telling people about.</p></div><label>YOUR IDEA</label><textarea value={topic} onChange={e=>setTopic(e.target.value)} placeholder="A new product, a behind-the-scenes moment, a useful tip…" rows={5}/><label>WHAT SHOULD THIS POST DO?</label><select value={goal} onChange={e=>setGoal(e.target.value)}><option>Grow engagement</option><option>Promote a product</option><option>Build community</option><option>Share information</option></select><button className="fb-primary fb-wide" onClick={generate} disabled={busy}>{busy?"Putting it together…":"✳  Shape my caption"}</button><small className="fb-note">Your draft is a starting point. Review the details and make it sound like you.</small></section>
+            <section className="fb-panel fb-preview-panel"><div className="fb-panel-title"><span className="fb-overline">02 — THE PREVIEW</span><h2>Give it your voice.</h2><p>Read it as your audience would. Make any changes before saving.</p></div><div className="fb-preview"><div className="fb-preview-head"><span className="fb-preview-avatar">f</span><div><b>Your Facebook Page</b><small>Preview · Only you can see this</small></div><span>•••</span></div><textarea value={caption} onChange={e=>setCaption(e.target.value)} placeholder="Your caption will appear here…" rows={9}/><div className="fb-preview-foot">♡ Like <span>◯ Comment</span><span>↗ Share</span></div></div><button className="fb-primary fb-wide" onClick={saveDraft}>Save as draft ↗</button></section>
           </div>}
 
-          {active === "Calendar" && <div className="fb-panel"><div className="fb-panel-title"><span>PLANNING</span><h2>Your publishing calendar.</h2><p>Upcoming items currently shown in this local preview.</p></div><div className="fb-calendar-grid">{["MON","TUE","WED","THU","FRI","SAT","SUN"].map((d,i)=><div className="fb-day" key={d}><b>{d}</b><strong>{14+i}</strong>{i===0&&<small>Post idea</small>}{i===2&&<small>Scheduled post</small>}</div>)}</div><div className="fb-note">Connect a Facebook Page through Meta's official authorization flow before enabling real scheduling and publishing.</div></div>}
+          {active === "Calendar" && <div className="fb-panel fb-calendar-panel"><div className="fb-panel-title"><span className="fb-overline">YOUR PUBLISHING RHYTHM</span><h2>Make space for good ideas.</h2><p>Sample calendar preview. Real scheduling becomes available after your Page is connected.</p></div><div className="fb-calendar-grid">{["MON","TUE","WED","THU","FRI","SAT","SUN"].map((d,i)=><div className="fb-day" key={d}><b>{d}</b><strong>{14+i}</strong>{i===0&&<small>Post idea</small>}{i===2&&<small>Scheduled post</small>}</div>)}</div><div className="fb-note">Connect your Facebook Page through Meta's official authorization flow before enabling real scheduling and publishing.</div></div>}
 
-          {active === "Reels & video" && <div className="fb-feature-grid"><div className="fb-panel"><span className="fb-feature-icon">▶</span><h2>Reels production desk</h2><p>Turn a topic into a short video brief with a hook, scene-by-scene script, on-screen text and caption.</p><textarea rows={3} placeholder="Describe the Reel you want to make…"/><button className="fb-primary full" onClick={() => setNotice("Reel brief workspace is ready for the video-generation integration.")}>Build Reel brief</button></div><div className="fb-panel"><span className="fb-feature-icon">◇</span><h2>3D creative lab</h2><p>Plan original 3D characters, product visuals, animation scenes and edits for standout social content.</p><div className="fb-chip-row"><span>Character creator</span><span>Product visuals</span><span>Animation</span><span>3D editing</span></div><button className="fb-secondary full" onClick={() => setNotice("3D generation requires an available rendering engine and may have usage costs.")}>Open creative workflow</button></div></div>}
+          {active === "Reels & video" && <div className="fb-feature-grid"><div className="fb-panel fb-feature-card"><span className="fb-feature-icon">▷</span><span className="fb-overline">SHORT-FORM STORYTELLING</span><h2>Make a Reel worth watching.</h2><p>Build a hook, a scene-by-scene script, on-screen text and a caption before production.</p><textarea rows={3} placeholder="What story should your Reel tell?"/><button className="fb-primary fb-wide" onClick={()=>setNotice("Reel brief saved in this preview. Video generation can be connected next.")}>Build a Reel brief ↗</button></div><div className="fb-panel fb-feature-card fb-creative-card"><span className="fb-feature-icon">✳</span><span className="fb-overline">THE CREATIVE ROOM</span><h2>Go beyond the ordinary.</h2><p>Develop original 3D characters, product visuals, animated scenes and edits for standout social content.</p><div className="fb-chip-row"><span>Character design</span><span>Product visuals</span><span>Animation</span><span>3D editing</span></div><button className="fb-secondary fb-wide" onClick={()=>setNotice("The creative workflow is mapped out. A 3D rendering engine still needs to be connected.")}>Explore creative tools ↗</button></div></div>}
 
-          {active === "Inbox" && <div className="fb-panel"><div className="fb-panel-title"><span>COMMUNITY</span><h2>One place for conversations.</h2><p>Prepare a reply workflow for comments and messages on connected Pages.</p></div><div className="fb-empty"><span>✉</span><strong>Connect a Facebook Page to load conversations.</strong><small>Vortex will only read and respond to messages after the required Meta permissions are granted.</small><button className="fb-connect" onClick={() => setNotice("Meta OAuth setup is required before reading or replying to messages.")}>Set up Page connection</button></div></div>}
+          {active === "Inbox" && <div className="fb-panel fb-empty-panel"><span className="fb-empty-icon">✉</span><span className="fb-overline">COMMUNITY CARE</span><h2>Good conversations matter.</h2><p>Bring comments and messages from your connected Pages into one thoughtful workspace.</p><button className="fb-connect" onClick={()=>setNotice("Meta OAuth setup is required before reading or replying to messages.")}>Set up Page connection ↗</button><small>Vortex only accesses conversations after you grant the required Meta permissions.</small></div>}
 
-          {active === "Insights" && <div className="fb-panel"><div className="fb-panel-title"><span>PERFORMANCE</span><h2>Learn what your audience likes.</h2><p>Analytics will appear here after a Facebook Page is connected and grants insights access.</p></div><div className="fb-insight-placeholders"><div><small>REACH</small><strong>—</strong><span>Waiting for Page data</span></div><div><small>ENGAGEMENT</small><strong>—</strong><span>Waiting for Page data</span></div><div><small>FOLLOWERS</small><strong>—</strong><span>Waiting for Page data</span></div></div></div>}
+          {active === "Insights" && <div className="fb-panel fb-empty-panel"><span className="fb-empty-icon">⌁</span><span className="fb-overline">THE BIGGER PICTURE</span><h2>Know what is resonating.</h2><p>See reach, engagement and audience trends, then turn those signals into better creative decisions.</p><div className="fb-insight-placeholders"><div><small>REACH</small><strong>—</strong><span>Waiting for Page data</span></div><div><small>ENGAGEMENT</small><strong>—</strong><span>Waiting for Page data</span></div><div><small>FOLLOWERS</small><strong>—</strong><span>Waiting for Page data</span></div></div></div>}
 
-          {active === "Automations" && <div className="fb-panel"><div className="fb-panel-title"><span>WORKFLOW BUILDER</span><h2>Build a repeatable system.</h2><p>Automation recipes are prepared as safe, review-first workflows.</p></div><div className="fb-automation-list">{[["Daily idea generator","Create a fresh post idea from your content themes."],["Weekly content planner","Turn ideas into a seven-day publishing plan."],["Reel script assistant","Generate hooks, scenes, voiceover and captions."],["Performance digest","Summarize Page insights and suggest experiments."]].map(([t,d],i)=><div key={t}><span className="fb-auto-num">0{i+1}</span><section><strong>{t}</strong><small>{d}</small></section><b className="fb-pill draft">Ready to configure</b><button onClick={() => setNotice("Workflow template selected. Connect the required accounts and review permissions to activate it.")}>Configure</button></div>)}</div></div>}
+          {active === "Automations" && <div className="fb-panel fb-automation-panel"><div className="fb-panel-title"><span className="fb-overline">YOUR REPEATABLE ROUTINES</span><h2>Let the small things run smoothly.</h2><p>Thoughtful workflows that keep the creative work moving. Review before activating.</p></div><div className="fb-automation-list">{[["01","Daily idea journal","A fresh post idea based on your themes."],["02","Weekly publishing plan","Turn a handful of ideas into a balanced week."],["03","Reel script companion","Hooks, scenes, voiceover and captions in one brief."],["04","Performance notes","A digest of what worked and what to try next."]].map(([n,t,d])=><div key={n}><span className="fb-auto-num">{n}</span><section><b>{t}</b><small>{d}</small></section><span className="fb-ready">TEMPLATE</span><button onClick={()=>setNotice("Template selected. Connect the relevant account and review permissions to activate.")}>Set up ↗</button></div>)}</div></div>}
         </div>
-        <footer className="fb-footer">VORTEX SOCIAL STUDIO <span>·</span> Human review stays in control of publishing.</footer>
+        <footer className="fb-footer"><span>VORTEX SOCIAL DESK</span><span>Make good things. Share them well.</span></footer>
       </section>
-      {notice && <div className="fb-toast" role="status"><span>{notice}</span><button onClick={() => setNotice("")}>×</button></div>}
+      {notice && <div className="fb-toast" role="status"><span>{notice}</span><button onClick={()=>setNotice("")}>×</button></div>}
     </main>
   );
 }
