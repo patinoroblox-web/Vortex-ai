@@ -113,7 +113,7 @@ export default function TradingLab() {
           <label style={{display:"grid",gap:7,fontSize:13,fontWeight:600}}>Or paste CSV data
             <textarea value={csv} onChange={e=>setCsv(e.target.value)} rows={6} placeholder={"time,open,high,low,close,spread\n2026-01-05T00:00:00Z,1.1700,1.1705,1.1698,1.1703,0.00012"} style={{...field,fontFamily:"monospace",fontSize:12,resize:"vertical"}} />
           </label>
-          <button type="button" disabled={backtesting || !csv.trim()} onClick={runBacktest} style={{border:0,borderRadius:12,padding:"13px 18px",background:"#55765d",color:"white",fontWeight:700,fontSize:14,cursor:"pointer",opacity:backtesting||!csv.trim()?.6:1}}>
+          <button type="button" disabled={backtesting || !csv.trim()} onClick={runBacktest} style={{border:0,borderRadius:12,padding:"13px 18px",background:"#55765d",color:"white",fontWeight:700,fontSize:14,cursor:"pointer",opacity: (backtesting || !csv.trim()) ? 0.6 : 1}}>
             {backtesting ? "Running historical simulation…" : "Run EURUSD M5 backtest"}
           </button>
           {backtestError && <p role="alert" style={{color:"#b4534b",fontSize:13,margin:0}}>{backtestError}</p>}
