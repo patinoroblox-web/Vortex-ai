@@ -7,13 +7,15 @@ type Candle = { time: string; open: number; high: number; low: number; close: nu
 type Pivot = { index: number; price: number; kind: "high" | "low" };
 
 function parseCsv(input: string): Candle[] {
-  const lines = input.trim().split(/\r?\n/).filter(Boolean);
+  const lines = input.trim().split(/\\r?\\n/).filter(Boolean);
   if (lines.length < 30) throw new Error("Please provide at least 30 historical candles in CSV format.");
   const headers = lines[0].split(",").map(x => x.trim().toLowerCase());
   const col = (names: string[]) => headers.findIndex(h => names.includes(h));
   const ti = col(["time", "timestamp", "datetime", "date"]);
   const oi = col(["open"]), hi = col(["high"]), li = col(["low"]), ci = col(["close"]), si = col(["spread"]);
-  if ([ti, oi, hi, li, ci].some(x => x < 0)) throw new Error("CSV needs headers: time,open,high,low,close (spread is optional).");
+  const ao = col(["ask_open"]), ah = col(["ask_high"]), al = col(["ask_low"]), ac = col(["ask_close"]);
+  const hasAsk = [ao, ah, al, ac].every(x => x >= 0);
+  if ([ti, oi, hi, li, ci].some(x => x < 0)) throw new Error("CSV needs headers: time,open,high,low,close. Optional: spread or ask_open,ask_high,ask_low,ask_close.");
   const rows = lines.slice(1).map((line, n) => {
     const p = line.split(",").map(x => x.trim());
     const nums = [oi, hi, li, ci].map(i => Number(p[i]));
@@ -21,7 +23,16 @@ function parseCsv(input: string): Candle[] {
     if (!time || nums.some(x => !Number.isFinite(x))) throw new Error(`Invalid candle on CSV line ${n + 2}.`);
     const [open, high, low, close] = nums;
     if (high < Math.max(open, close, low) || low > Math.min(open, close, high)) throw new Error(`Invalid OHLC values on CSV line ${n + 2}.`);
-    return { time, open, high, low, close, spread: si >= 0 ? Math.max(0, Number(p[si]) || 0) : 0.00012 };
+    let spread = 0.00012;
+    if (hasAsk) {
+      const ask = [ao, ah, al, ac].map(i => Number(p[i]));
+      if (ask.some(x => !Number.isFinite(x)) || ask.some((x, i) => x < nums[i])) throw new Error(`Invalid ask quote on CSV line ${n + 2}.`);
+      spread = ask.reduce((sum, x, i) => sum + (x - nums[i]), 0) / 4;
+    } else if (si >= 0) {
+      const parsed = Number(p[si]);
+      spread = Number.isFinite(parsed) ? Math.max(0, parsed) : 0.00012;
+    }
+    return { time, open, high, low, close, spread };
   });
   for (let i = 1; i < rows.length; i++) {
     if (Date.parse(rows[i].time) <= Date.parse(rows[i - 1].time)) throw new Error("Candles must be in strictly increasing timestamp order.");
