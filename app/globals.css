@@ -5,3 +5,5 @@
 @media(max-width:370px){.suggestions{grid-template-columns:1fr}.welcome h1{font-size:42px}.suggestion small{max-width:none}}
 .saved-chats{display:flex;flex-direction:column;gap:5px;max-height:38vh;overflow-y:auto}.saved-chat{width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left;padding:9px 10px;border:1px solid transparent;border-radius:8px;background:transparent;color:#8f9bb4;font-size:11px}.saved-chat:hover{background:#151f34;border-color:rgba(126,151,218,.12);color:#e6edff}.messages{scrollbar-width:thin;scrollbar-color:#293653 transparent}.message{animation:message-arrive .2s ease-out}@keyframes message-arrive{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
 @media(max-width:700px){.saved-chat{padding:11px 10px}.saved-chats{max-height:30vh}}
+
+.side-link{display:block;text-decoration:none}.side-link:hover{background:#151f34;color:#e9efff}
