@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type CSSProperties, type FormEvent } from "react";
 
 type Analysis = { summary: string; rules: string[]; indicators: string[]; entries: string[]; exits: string[]; risks: string[] };
 
@@ -11,7 +11,7 @@ export default function TradingLab() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
-  async function analyze(event: React.FormEvent) {
+  async function analyze(event: FormEvent) {
     event.preventDefault();
     setError("");
     setAnalysis(null);
@@ -36,7 +36,7 @@ export default function TradingLab() {
     }
   }
 
-  const field: React.CSSProperties = { width: "100%", padding: "13px 14px", borderRadius: 12, border: "1px solid var(--border, #30313b)", background: "var(--panel, #15161d)", color: "inherit", font: "inherit", outlineOffset: 2 };
+  const field: CSSProperties = { width: "100%", padding: "13px 14px", borderRadius: 12, border: "1px solid var(--border, #30313b)", background: "var(--panel, #15161d)", color: "inherit", font: "inherit", outlineOffset: 2 };
   const panel: React.CSSProperties = { border: "1px solid var(--border, #30313b)", borderRadius: 18, padding: 22, background: "var(--panel, #15161d)" };
 
   return (
