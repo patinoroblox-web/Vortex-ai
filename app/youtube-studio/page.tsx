@@ -35,7 +35,7 @@ export default function YouTubeStudio(){
   const question=(value??prompt).trim(); if(!question||busy)return;
   setBusy(true);setReply("");
   try{
-   const res=await fetch("/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:"You are Vortex YouTube Creator Assistant. Help with YouTube strategy, titles, descriptions, hashtags, thumbnails, audience retention, analytics interpretation and publishing workflows. Be practical and never invent channel analytics. User request: "+question,history:[]})});
+   const res=await fetch("/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:question,history:[],systemPrompt:"You are Vortex YouTube Creator Assistant. Help creators with YouTube strategy, clickable but honest titles, descriptions, relevant hashtags, thumbnail concepts, audience retention, analytics interpretation, channel growth and publishing workflows. Be practical, specific and encouraging. Never invent channel analytics or claim a channel is connected. If the user has not connected YouTube, explain that you can give general advice but cannot see their private channel data."})});
    const data=await res.json();if(!res.ok)throw new Error(data.error||"AI assistant unavailable.");
    setReply(data.reply||"No response received.");
   }catch(e){setReply(e instanceof Error?e.message:"Couldn't reach Vortex AI.");}
