@@ -73,7 +73,10 @@ export default function Home() {
         <a className="brand" href="#"><span className="brand-mark">V</span><span>vortex<span className="brand-light">.ai</span></span></a>
         <button className="new-chat" onClick={newChat}><span>＋</span> New chat</button>
         <div className="side-label">WORKSPACE</div>
-        <div className="side-item active"><span>◈</span> Chat</div>\n        <div className="side-label">RECENT CHATS</div>\n        <div className="saved-chats">{savedChats.map((chat, index) => <button className="saved-chat" key={index} onClick={() => { setMessages(chat.messages); setMenuOpen(false); }}>{chat.title}</button>)}</div>
+        <div className="side-item active"><span>◈</span> Chat</div>
+        <a className="side-item side-link" href="/pricing"><span>✧</span> Subscriptions</a>
+        <div className="side-label">RECENT CHATS</div>
+        <div className="saved-chats">{savedChats.map((chat, index) => <button className="saved-chat" key={index} onClick={() => { setMessages(chat.messages); setMenuOpen(false); }}>{chat.title}</button>)}</div>
         <div className="side-item"><span>⌘</span> Explore</div>
         <div className="side-bottom"><div className="profile"><div className="avatar">V</div><div><strong>Vortex AI</strong><small>Personal workspace</small></div><span className="more">•••</span></div></div>
       </aside>
