@@ -380,3 +380,200 @@ html,body,.app-shell,.main-panel{background:#0d0e11;color:#f4f4f5}
 .workflow-card strong{color:#fff}.workflow-card small{color:#9c9da5}
 .toast{background:#22232a;border-color:#454650;color:#fff}
 @media(max-width:720px){.chat-ambient{height:145px}.ambient-core{width:62px;height:62px}.ambient-core span{font-size:36px}}
+
+
+/* VORTEX MAIN CHAT — premium command-center pass */
+.app-shell{background:#090a0d;color:#f6f6f8}
+.app-shell .sidebar{
+  width:264px;flex-basis:264px;padding:25px 17px 17px;
+  background:linear-gradient(180deg,#15161c 0%,#101116 100%);
+  border-right:1px solid #2b2c35;
+}
+.app-shell .brand{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:21px;font-weight:800;letter-spacing:-1.1px;color:#fff}
+.app-shell .brand-mark{
+  position:relative;isolation:isolate;width:34px;height:34px;border-radius:11px;
+  background:linear-gradient(145deg,#ff7777 0%,#f12f42 45%,#8e1028 100%);
+  box-shadow:0 8px 24px #f12e4544,inset 0 1px 1px #ffffffa6,inset 0 -5px 12px #650a1a99;
+  transform:perspective(120px) rotateY(-10deg) rotateX(5deg);
+}
+.app-shell .brand-mark:after{content:"";position:absolute;inset:2px;border-radius:9px;border:1px solid #ffffff45;pointer-events:none}
+.app-shell .new-chat{
+  height:45px;border-radius:11px;border-color:#49404a;
+  background:linear-gradient(110deg,#2b2028,#1d1e25);color:#fff;
+  box-shadow:0 7px 20px #0005,inset 0 1px #ffffff0c;
+}
+.app-shell .new-chat:hover{border-color:#e64a59;background:linear-gradient(110deg,#38212a,#222027);transform:translateY(-1px)}
+.app-shell .new-chat span{color:#ff737b}
+.app-shell .nav-link{min-height:41px;border-radius:9px;color:#a9aab4}
+.app-shell .nav-link.active,.app-shell .nav-link:hover{
+  color:#fff;background:linear-gradient(100deg,#3a2028,#211b22);
+  box-shadow:inset 2px 0 #ff5966,0 5px 16px #0002;
+}
+.app-shell .nav-link>span:first-child{color:#ff737b}
+.app-shell .nav-count{padding:3px 6px;border:1px solid #573039;border-radius:999px;color:#ff969b;background:#351b23}
+.app-shell .sidebar-label{color:#777b88}
+.app-shell .history-search{height:37px;border-radius:9px;background:#191a20;border-color:#343640;color:#f4f4f6}
+.app-shell .history-search:focus{border-color:#c94b59;box-shadow:0 0 0 3px #ed35401a}
+.app-shell .saved-chat{border-radius:8px;color:#aeb0b8}
+.app-shell .saved-chat:hover{background:#292027;color:#fff}
+.app-shell .sidebar-note{border-color:#30313a;color:#8e909a}
+.app-shell .sidebar-brandline{border-color:#30313a;color:#d8d8dc}
+.app-shell .main-panel{
+  min-height:100vh;overflow:hidden;
+  background:
+    radial-gradient(ellipse at 50% -10%,#3a171f66 0%,transparent 42%),
+    radial-gradient(ellipse at 88% 45%,#29141a55 0%,transparent 35%),
+    linear-gradient(145deg,#111217 0%,#0c0d11 58%,#111015 100%);
+}
+.app-shell .main-panel:before{
+  opacity:.24;background-image:linear-gradient(#ffffff08 1px,transparent 1px),linear-gradient(90deg,#ffffff08 1px,transparent 1px);
+  background-size:42px 42px;mask-image:linear-gradient(to bottom,#0008,transparent 76%);
+}
+.app-shell .topbar{
+  height:68px;flex-basis:68px;padding:0 clamp(17px,3vw,42px);
+  background:#111217c9;border-bottom:1px solid #ffffff12;backdrop-filter:blur(22px);
+}
+.app-shell .breadcrumb{color:#888b96;font-size:11px}
+.app-shell .breadcrumb strong{color:#f4f4f6}
+.app-shell .top-action{border-radius:9px;background:#1c1d24;border-color:#393a44;color:#d6d6dc}
+.app-shell .top-action:hover{border-color:#e74b5a;color:#fff;background:#2a1c22}
+.app-shell .conversation{
+  position:relative;background:transparent;
+  scrollbar-color:#41414b transparent;
+}
+.app-shell .welcome{width:min(100%,760px);padding-bottom:28px}
+.app-shell .chat-ambient{
+  width:min(100%,690px);height:218px;margin-bottom:26px;border-radius:22px;
+  border:1px solid #7c303c88;
+  background:
+    radial-gradient(ellipse at 50% 52%,#762b37 0%,#341920 32%,#17151c 72%),
+    linear-gradient(135deg,#21151a,#101116);
+  box-shadow:inset 0 1px #ffffff22,0 24px 75px #0008,0 0 55px #ef30451b;
+}
+.app-shell .chat-ambient:before,.app-shell .chat-ambient:after{
+  border-color:#ff92943d;filter:drop-shadow(0 0 13px #f32c4433);
+}
+.app-shell .ambient-orbit{border-color:#ff929477;box-shadow:0 0 28px #f12c3b22}
+.app-shell .ambient-core{
+  width:88px;height:88px;border-radius:27px;
+  background:linear-gradient(145deg,#ff8888 0%,#fa344b 43%,#8d0c27 100%);
+  box-shadow:0 22px 45px #f12b4966,inset 0 2px 2px #ffffffa8,inset 0 -9px 18px #61071c,0 0 0 11px #ff73751c;
+  transform:rotate(-8deg) perspective(500px) rotateY(-13deg);
+}
+.app-shell .ambient-core span{font-size:49px;text-shadow:0 3px 0 #8b0b23,0 9px 20px #52000d}
+.app-shell .ambient-chip{
+  border-color:#ffffff24;border-radius:11px;background:#1c1c23eF;
+  box-shadow:0 14px 32px #0008,inset 0 1px #ffffff12;
+}
+.app-shell .ambient-chip small{color:#ff9a9e}
+.app-shell .ambient-chip b{color:#fff}
+.app-shell .ambient-chip span{color:#ff717c}
+.app-shell .welcome-kicker{
+  margin-bottom:18px;padding:8px 13px;border-color:#61303a;
+  background:#291b21;color:#ff969a;letter-spacing:1.4px;
+}
+.app-shell .welcome-kicker:before{background:#ff626e;box-shadow:0 0 0 4px #ff51551f,0 0 14px #ff5155}
+.app-shell .welcome h1{
+  max-width:700px;color:#fff;font-size:clamp(46px,6vw,72px);
+  font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  font-weight:760;letter-spacing:-3.8px;line-height:.99;
+  text-shadow:0 8px 35px #0007;
+}
+.app-shell .welcome-copy{max-width:520px;margin:19px 0 34px;color:#a9aab4;font-size:14px;line-height:1.8}
+.app-shell .starter-list{gap:12px}
+.app-shell .starter{
+  min-height:150px;padding:18px;border-radius:15px;
+  border:1px solid #34343d;background:linear-gradient(145deg,#202127eF,#17181e);
+  box-shadow:0 14px 32px #0005,inset 0 1px #ffffff0b;
+}
+.app-shell .starter:hover{
+  border-color:#a74450;background:linear-gradient(145deg,#33212a,#1b1a21);
+  box-shadow:0 19px 40px #0008,0 0 28px #f52c4015;transform:translateY(-4px);
+}
+.app-shell .starter-icon{
+  width:40px;height:40px;flex-basis:40px;border-radius:12px;
+  background:linear-gradient(145deg,#ff6b74,#ad1730);color:#fff;
+  box-shadow:0 8px 18px #f12d4438,inset 0 1px #ffffff77;
+}
+.app-shell .starter-copy strong{color:#f8f8fa;font-size:12px}
+.app-shell .starter-copy small{color:#9b9da8;font-size:10px}
+.app-shell .starter-arrow{color:#ff838b}
+.app-shell .privacy-line{color:#777a85}
+.app-shell .composer-wrap{
+  width:min(100%,900px);padding:14px 28px 21px;
+  background:linear-gradient(180deg,transparent,#0c0d11 24%);
+}
+.app-shell .composer{
+  padding:16px 17px 12px;border:1px solid #45404a;border-radius:17px;
+  background:linear-gradient(145deg,#202127,#17181e);
+  box-shadow:0 18px 50px #0009,inset 0 1px #ffffff0d;
+}
+.app-shell .composer:focus-within{border-color:#c34a58;box-shadow:0 0 0 4px #f43b4b1b,0 20px 55px #0009}
+.app-shell .composer textarea{color:#fff;font-size:14px}
+.app-shell .composer textarea::placeholder{color:#888b96}
+.app-shell .tool-button{border-radius:8px;border-color:#3d3e47;background:#24252c;color:#c3c4cb}
+.app-shell .tool-button:hover,.app-shell .tool-active{border-color:#82404b;background:#321f27;color:#ff9a9f}
+.app-shell .send-button{
+  width:38px;height:38px;border-radius:11px;
+  background:linear-gradient(145deg,#ff6973,#c41431);
+  box-shadow:0 8px 20px #f12c4550,inset 0 1px #ffffff88;
+}
+.app-shell .send-button:hover:not(:disabled){transform:translateY(-2px) scale(1.03);box-shadow:0 12px 25px #f12c4566}
+.app-shell .footer-note{color:#6f727d}
+.app-shell .has-messages{padding-top:28px}
+.app-shell .messages{width:min(100%,850px);padding-bottom:35px}
+.app-shell .message{gap:14px;margin:25px 0}
+.app-shell .message-avatar{
+  width:34px;height:34px;flex-basis:34px;border-radius:11px;
+  background:linear-gradient(145deg,#54222c,#24171e);border:1px solid #773744;color:#ff8d95;
+  box-shadow:0 6px 16px #0005;
+}
+.app-shell .message.user .message-avatar{background:#282930;border-color:#44454e;color:#e5e5e9}
+.app-shell .message-heading{color:#f2f2f5;font-size:12px}
+.app-shell .message-content p{color:#d9d9df;font-size:14px;line-height:1.85}
+.app-shell .message.user .message-content{
+  border:1px solid #3d333c;border-radius:5px 15px 15px 15px;
+  background:linear-gradient(145deg,#292128,#1c1d23);
+  box-shadow:0 8px 24px #0003;
+}
+.app-shell .message-copy{color:#a5a6af}
+.app-shell .message-copy:hover{color:#ff8b94}
+.app-shell .conversation-tools button{
+  border-radius:9px;background:#1e1f25;border-color:#393a43;color:#c5c6ce;
+}
+.app-shell .conversation-tools button:hover{border-color:#a44450;color:#fff}
+.app-shell .thinking span{background:#ff6974;box-shadow:0 0 10px #ff354a}
+.app-shell .thinking small{color:#a9aab4}
+.app-shell .workflow-panel{
+  border-radius:15px;border-color:#393a44;background:#1a1b21;
+  box-shadow:0 18px 45px #0009;
+}
+.app-shell .workflow-panel h2{color:#fff}
+.app-shell .workflow-card{border-radius:10px;background:#22232a;border-color:#3a3b44}
+.app-shell .workflow-card>span{background:linear-gradient(145deg,#ff6974,#a9122d);color:#fff}
+.app-shell .workflow-card strong{color:#fff}
+.app-shell .workflow-card small{color:#a1a2aa}
+.app-shell .toast{border-color:#55404a;background:#242027;color:#fff}
+@media(max-width:900px){
+  .app-shell .starter{min-height:72px}
+  .app-shell .chat-ambient{height:175px}
+}
+@media(max-width:720px){
+  .app-shell .sidebar{width:270px;flex-basis:270px}
+  .app-shell .topbar{height:58px;flex-basis:58px;padding:0 14px}
+  .app-shell .conversation{padding:28px 15px 8px}
+  .app-shell .chat-ambient{height:145px;margin-bottom:20px}
+  .app-shell .ambient-core{width:64px;height:64px;border-radius:20px}
+  .app-shell .ambient-core span{font-size:37px}
+  .app-shell .welcome h1{font-size:clamp(39px,10vw,51px);letter-spacing:-2px}
+  .app-shell .welcome-copy{font-size:12px;margin:14px 0 23px}
+  .app-shell .starter{min-height:67px;padding:12px 13px}
+  .app-shell .composer-wrap{padding:10px 12px 13px}
+  .app-shell .composer{padding:13px 12px 10px;border-radius:14px}
+  .app-shell .composer textarea{font-size:13px}
+  .app-shell .has-messages{padding:15px 12px 5px}
+  .app-shell .message-content p{font-size:13px}
+}
+@media(prefers-reduced-motion:reduce){
+  .app-shell .chat-ambient,.app-shell .starter,.app-shell .message,.app-shell .ambient-core{animation:none!important}
+}
