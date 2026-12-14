@@ -303,3 +303,35 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{
 @media(prefers-reduced-motion:reduce){
   .starter,.message,.welcome,.main-panel{animation:none!important;transition:none!important}
 }
+
+
+/* Distinctive Vortex welcome composition */
+.welcome{position:relative}
+.chat-ambient{position:relative;height:164px;width:min(100%,620px);margin:0 auto 17px;display:flex;align-items:center;justify-content:center;overflow:hidden;border:1px solid #e5ebe2;border-radius:18px;background:radial-gradient(ellipse at 50% 50%,#e4eee1 0%,#f1f5ed 34%,#f8f9f5 72%);box-shadow:inset 0 1px #ffffff,0 12px 35px rgba(49,77,51,.055)}
+.chat-ambient:before,.chat-ambient:after{content:"";position:absolute;width:340px;height:100px;border:1px solid #cbd9c9;border-radius:50%;transform:rotate(-13deg);opacity:.65}
+.chat-ambient:after{width:410px;height:125px;transform:rotate(17deg);border-color:#d9e3d6}
+.ambient-orbit{position:absolute;border:1px dashed #afc5ae;border-radius:50%;animation:ambient-spin 26s linear infinite}
+.ambient-orbit.orbit-a{width:116px;height:116px}
+.ambient-orbit.orbit-b{width:145px;height:145px;animation-direction:reverse;animation-duration:36s}
+@keyframes ambient-spin{to{transform:rotate(360deg)}}
+.ambient-core{position:relative;z-index:2;width:66px;height:66px;display:grid;place-items:center;border:1px solid #ffffff;border-radius:22px;background:linear-gradient(145deg,#6d9272,#315b43);color:#fff;font:700 39px Georgia;box-shadow:0 12px 28px #315b4333,0 0 0 8px #ffffff7a;transform:rotate(-7deg);animation:core-hover 5s ease-in-out infinite}
+.ambient-core i{position:absolute;right:-5px;top:-5px;width:13px;height:13px;border:3px solid #f4f7f1;border-radius:50%;background:#d6a77c}
+@keyframes core-hover{50%{translate:0 -5px;transform:rotate(-3deg)}}
+.ambient-chip{position:absolute;z-index:3;display:flex;flex-direction:column;gap:4px;min-width:112px;padding:10px 12px;border:1px solid #e0e8dd;border-radius:9px;background:#fffffff0;box-shadow:0 7px 20px #324d3412;animation:chip-hover 6s ease-in-out infinite}
+.ambient-chip small{color:#91a08e;font-size:7px;font-weight:700;letter-spacing:1.2px}
+.ambient-chip b{color:#425747;font-size:9px}
+.ambient-chip span{position:absolute;right:10px;top:12px;color:#789579;font-size:12px}
+.chip-left{left:calc(50% - 205px);top:42px}
+.chip-right{right:calc(50% - 205px);bottom:35px;animation-delay:1.2s}
+@keyframes chip-hover{50%{translate:0 -5px}}
+.welcome-kicker{margin-bottom:16px}
+.welcome h1{font-size:clamp(43px,5.4vw,62px);letter-spacing:-2.7px}
+.welcome-copy{font-size:13px;max-width:500px}
+.starter{min-height:132px;justify-content:flex-start}
+.starter-icon{width:38px;height:38px;flex-basis:38px;border-radius:11px}
+.starter-copy strong{font-size:11.5px}
+.starter-copy small{max-width:135px;line-height:1.55}
+.starter-arrow{font-size:17px}
+@media(max-width:900px){.chat-ambient{height:145px}.starter{min-height:67px}.starter-copy small{max-width:none}}
+@media(max-width:720px){.chat-ambient{height:125px;margin-bottom:18px;border-radius:14px}.ambient-orbit.orbit-a{width:90px;height:90px}.ambient-orbit.orbit-b{width:116px;height:116px}.ambient-core{width:54px;height:54px;border-radius:17px;font-size:32px}.ambient-chip{min-width:91px;padding:8px 9px}.ambient-chip b{font-size:8px}.chip-left{left:8%;top:27px}.chip-right{right:8%;bottom:24px}.welcome h1{font-size:clamp(39px,10vw,49px);letter-spacing:-1.9px}.starter{min-height:66px}}
+@media(prefers-reduced-motion:reduce){.ambient-orbit,.ambient-core,.ambient-chip{animation:none!important}}
