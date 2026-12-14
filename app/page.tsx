@@ -22,6 +22,8 @@ export default function Home() {
     try {
       const saved = localStorage.getItem("vortex-chat-history");
       if (saved) setSavedChats(JSON.parse(saved));
+      const current = localStorage.getItem("vortex-current-chat");
+      if (current) setMessages(JSON.parse(current));
     } catch { localStorage.removeItem("vortex-chat-history"); }
   }, []);
 
