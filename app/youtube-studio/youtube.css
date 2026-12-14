@@ -335,3 +335,58 @@
 .yt-hero-visual .yt-float-bottom{animation:yt-card-float 6.5s ease-in-out infinite reverse}
 @media(max-width:720px){.yt-hero{min-height:390px!important}.yt-hero:before{background:linear-gradient(180deg,#10131beF 0%,#11151bba 52%,#11151b40 100%),url('https://images.unsplash.com/photo-1492619375914-88005aa9e8fb?auto=format&fit=crop&w=1000&q=80') center/cover!important}.yt-hero-copy{padding:25px 22px 150px!important}.yt-hero-visual{position:absolute;right:0;bottom:18px;width:100%;min-height:150px;opacity:.9}.yt-play-orbit{width:140px!important;height:140px!important}.yt-play-button{width:70px!important;height:52px!important;font-size:23px!important}.yt-float-card{padding:8px 10px}.yt-float-top{right:2%;top:2%}.yt-float-bottom{left:2%;bottom:3%}.yt-hero-footer{z-index:3}.yt-page-head{align-items:flex-start}.yt-stats-grid{gap:9px!important}}
 @media(prefers-reduced-motion:reduce){.yt-stat:nth-child(2),.yt-stat:nth-child(4){animation:none!important}}
+
+
+/* MOTION PASS: cinematic movement, layered depth and responsive micro-interactions */
+.yt-shell{position:relative;isolation:isolate;overflow:hidden}
+.yt-shell:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.28;background-image:radial-gradient(circle at 15% 22%,#ff4b5a 0 1px,transparent 2px),radial-gradient(circle at 78% 65%,#ff9b80 0 1px,transparent 2px),radial-gradient(circle at 48% 88%,#ffffff 0 1px,transparent 2px);background-size:190px 210px,270px 250px,330px 290px;animation:yt-particle-drift 28s linear infinite}
+@keyframes yt-particle-drift{from{background-position:0 0,0 0,0 0}to{background-position:190px -210px,-270px 250px,330px -290px}}
+.yt-content{animation:yt-page-arrive .72s cubic-bezier(.2,.75,.25,1) both}
+@keyframes yt-page-arrive{from{opacity:0;transform:translateY(18px) scale(.992);filter:blur(4px)}to{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}}
+.yt-hero{animation:yt-hero-arrive .9s cubic-bezier(.16,1,.3,1) both;transform-origin:50% 70%}
+@keyframes yt-hero-arrive{from{opacity:0;transform:perspective(1100px) rotateX(5deg) translateY(22px) scale(.975)}to{opacity:1;transform:perspective(1100px) rotateX(0) translateY(0) scale(1)}}
+.yt-hero:after{content:"";position:absolute;inset:-60% -30%;z-index:1;pointer-events:none;background:linear-gradient(110deg,transparent 38%,#ffffff12 48%,#ffffff25 50%,transparent 60%);transform:translateX(-75%) rotate(8deg);animation:yt-glass-sweep 9s ease-in-out 1.3s infinite}
+@keyframes yt-glass-sweep{0%,58%{transform:translateX(-75%) rotate(8deg)}82%,100%{transform:translateX(75%) rotate(8deg)}}
+.yt-hero-visual{transform-style:preserve-3d}
+.yt-play-orbit{animation:yt-orbit-rotate 24s linear infinite,yt-orbit-breathe 5s ease-in-out infinite}
+@keyframes yt-orbit-rotate{to{rotate: y 360deg}}
+@keyframes yt-orbit-breathe{0%,100%{scale:1}50%{scale:1.035}}
+.yt-play-orbit:before{animation:yt-ring-pulse 4s ease-in-out infinite}
+.yt-play-orbit:after{animation:yt-ring-pulse 4s ease-in-out 1s infinite reverse}
+@keyframes yt-ring-pulse{0%,100%{opacity:.3;scale:.97}50%{opacity:.85;scale:1.04}}
+.yt-play-button{animation:yt-play-hover 4.5s ease-in-out infinite!important;transform-style:preserve-3d}
+@keyframes yt-play-hover{0%,100%{transform:perspective(500px) rotateY(-13deg) rotateX(4deg) rotateZ(-7deg) translateY(0) translateZ(24px);filter:brightness(1)}50%{transform:perspective(500px) rotateY(13deg) rotateX(-5deg) rotateZ(-2deg) translateY(-13px) translateZ(48px);filter:brightness(1.16)}}
+.yt-glow{animation:yt-glow-bloom 5s ease-in-out infinite}
+@keyframes yt-glow-bloom{0%,100%{opacity:.55;scale:.9}50%{opacity:1;scale:1.22}}
+.yt-float-card{animation:yt-card-levitate 6s ease-in-out infinite!important;transform-style:preserve-3d}
+.yt-float-bottom{animation-delay:-2.4s!important}
+@keyframes yt-card-levitate{0%,100%{translate:0 0;rotate:0deg}50%{translate:0 -12px;rotate:1.2deg}}
+.yt-stat,.yt-panel,.yt-insight-cards article{transform-style:preserve-3d}
+.yt-stats-grid .yt-stat{animation:yt-card-enter .7s cubic-bezier(.2,.8,.2,1) both}
+.yt-stats-grid .yt-stat:nth-child(2){animation-delay:.08s}
+.yt-stats-grid .yt-stat:nth-child(3){animation-delay:.16s}
+.yt-stats-grid .yt-stat:nth-child(4){animation-delay:.24s}
+@keyframes yt-card-enter{from{opacity:0;transform:translateY(16px) rotateX(8deg) scale(.97)}to{opacity:1;transform:translateY(0) rotateX(0) scale(1)}}
+.yt-stat:hover{transform:translateY(-7px) perspective(700px) rotateX(3deg) rotateY(-2deg) scale(1.015)!important}
+.yt-panel:hover{transform:translateY(-3px);transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s,border-color .35s}
+.yt-primary,.yt-connect,.yt-hero-copy button,.yt-outline-btn,.yt-prompt-grid button,.yt-filter-row button{position:relative;overflow:hidden}
+.yt-primary:after,.yt-connect:after,.yt-hero-copy button:after{content:"";position:absolute;top:-80%;left:-45%;width:35%;height:260%;background:linear-gradient(90deg,transparent,#ffffff70,transparent);transform:rotate(25deg);transition:left .65s ease}
+.yt-primary:hover:after,.yt-connect:hover:after,.yt-hero-copy button:hover:after{left:130%}
+.yt-nav{transition:transform .25s cubic-bezier(.2,.8,.2,1),background .25s,color .25s,box-shadow .25s}
+.yt-nav:hover{transform:translateX(5px) scale(1.015)}
+.yt-video-row{transition:background .25s ease,transform .25s ease}
+.yt-video-row:hover{transform:translateX(4px)}
+.yt-thumb{transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s}
+.yt-video-row:hover .yt-thumb{transform:perspective(450px) rotateY(-12deg) rotateX(4deg) scale(1.08);box-shadow:0 12px 25px #0009,0 0 18px #f0344433}
+.yt-thumb span{transition:transform .3s,box-shadow .3s}
+.yt-video-row:hover .yt-thumb span{transform:scale(1.18);box-shadow:0 0 0 7px #ffffff20,0 0 20px #ff344b}
+.yt-ai-orb{animation:yt-ai-orb 4s ease-in-out infinite}
+@keyframes yt-ai-orb{0%,100%{transform:translateY(0) rotate(0) scale(1);box-shadow:0 10px 30px #f42d4355,0 0 0 8px #ffffff08}50%{transform:translateY(-7px) rotate(8deg) scale(1.06);box-shadow:0 18px 42px #f42d4377,0 0 0 13px #ffffff08}}
+.yt-ai-status i{animation:yt-status-pulse 1.8s ease-in-out infinite}
+@keyframes yt-status-pulse{50%{box-shadow:0 0 0 6px #76d68c16,0 0 16px #76d68c}}
+.yt-toggle i{transition:transform .28s cubic-bezier(.2,.8,.2,1)}
+.yt-toggle:active{transform:scale(.94)}
+.yt-toast{animation:yt-toast-in .35s cubic-bezier(.2,.8,.2,1) both}
+@keyframes yt-toast-in{from{opacity:0;transform:translateY(12px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(max-width:720px){.yt-shell:before{position:absolute;opacity:.18}.yt-hero:after{animation-duration:13s}.yt-play-orbit{animation-duration:32s,6s}.yt-stat:hover,.yt-panel:hover{transform:none!important}.yt-video-row:hover{transform:none}}
+@media(prefers-reduced-motion:reduce){.yt-shell:before,.yt-content,.yt-hero,.yt-hero:after,.yt-play-orbit,.yt-play-orbit:before,.yt-play-orbit:after,.yt-play-button,.yt-glow,.yt-float-card,.yt-stat,.yt-ai-orb,.yt-ai-status i,.yt-toast{animation:none!important}.yt-primary:after,.yt-connect:after,.yt-hero-copy button:after{display:none}}
