@@ -3,6 +3,7 @@
 import { useState, type CSSProperties, type FormEvent } from "react";
 
 type Analysis = { summary: string; rules: string[]; indicators: string[]; entries: string[]; exits: string[]; risks: string[] };
+type Backtest = { symbol:string; timeframe:string; candles:number; firstCandle:string; lastCandle:string; signalCount:number; tradeCount:number; wins:number; losses:number; winRate:number; expectancyR:number; profitFactor:number|null; netR:number; maxDrawdownR:number; assumptions:string[]; trades:{direction:string;entryTime:string;exitTime:string;entry:number;stop:number;target:number;exit:number;r:number;outcome:string}[] };
 
 export default function TradingLab() {
   const [videoUrl, setVideoUrl] = useState("");
@@ -10,6 +11,28 @@ export default function TradingLab() {
   const [analysis, setAnalysis] = useState<Analysis | null>(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [csv, setCsv] = useState("");
+  const [backtest, setBacktest] = useState<Backtest | null>(null);
+  const [backtestError, setBacktestError] = useState("");
+  const [backtesting, setBacktesting] = useState(false);
+
+  async function runBacktest(event: FormEvent) {
+    event.preventDefault();
+    setBacktesting(true); setBacktestError(""); setBacktest(null);
+    try {
+      const response = await fetch("/api/trading/backtest", { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({csv}) });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Backtest failed.");
+      setBacktest(data.result);
+    } catch (e) { setBacktestError(e instanceof Error ? e.message : "Backtest failed."); }
+    finally { setBacktesting(false); }
+  }
+
+  async function loadCsvFile(file?: File) {
+    if (!file) return;
+    setCsv(await file.text());
+    setBacktest(null); setBacktestError("");
+  }
 
   async function analyze(event: FormEvent) {
     event.preventDefault();
@@ -77,7 +100,45 @@ export default function TradingLab() {
           <p style={{ color: "var(--muted, #a1a1aa)", fontSize: 11, margin: 0 }}>Vortex does not automatically download or extract YouTube videos. Only submit transcripts or content you are allowed to use.</p>
         </form>
 
-        {analysis && <section style={{ ...panel, marginTop: 18 }}>
+
+        <section style={{ ...panel, marginTop: 20, display:"grid", gap:14 }}>
+          <div>
+            <div style={{color:"#55765d",fontSize:12,fontWeight:700,letterSpacing:1}}>HISTORICAL SIMULATION · EURUSD M5</div>
+            <h2 style={{margin:"8px 0 5px",fontSize:22}}>Liquidity Backtester</h2>
+            <p style={{color:"var(--muted, #a1a1aa)",fontSize:13,lineHeight:1.6,margin:0}}>Import historical 5-minute EURUSD candles as CSV. Vortex will scan for structure, liquidity sweeps and confirmation, then simulate entries, stops and targets.</p>
+          </div>
+          <label style={{display:"grid",gap:7,fontSize:13,fontWeight:600}}>Historical CSV file
+            <input type="file" accept=".csv,text/csv" onChange={e=>loadCsvFile(e.target.files?.[0])} style={{...field,padding:10}} />
+          </label>
+          <label style={{display:"grid",gap:7,fontSize:13,fontWeight:600}}>Or paste CSV data
+            <textarea value={csv} onChange={e=>setCsv(e.target.value)} rows={6} placeholder={"time,open,high,low,close,spread\n2026-01-05T00:00:00Z,1.1700,1.1705,1.1698,1.1703,0.00012"} style={{...field,fontFamily:"monospace",fontSize:12,resize:"vertical"}} />
+          </label>
+          <button type="button" disabled={backtesting || !csv.trim()} onClick={runBacktest} style={{border:0,borderRadius:12,padding:"13px 18px",background:"#55765d",color:"white",fontWeight:700,fontSize:14,cursor:"pointer",opacity:backtesting||!csv.trim()?.6:1}}>
+            {backtesting ? "Running historical simulation…" : "Run EURUSD M5 backtest"}
+          </button>
+          {backtestError && <p role="alert" style={{color:"#b4534b",fontSize:13,margin:0}}>{backtestError}</p>}
+          <p style={{color:"var(--muted, #a1a1aa)",fontSize:11,margin:0}}>Required headers: time, open, high, low, close. Optional: spread (price units, e.g. 0.00012 = 1.2 pips). Use chronological, 5-minute data. This is simulation only; no broker or live orders are connected.</p>
+        </section>
+        {backtest && <section style={{...panel,marginTop:16}}>
+          <div style={{color:"#55765d",fontSize:12,fontWeight:700,letterSpacing:1}}>BACKTEST REPORT · COMPLETED</div>
+          <h2 style={{fontSize:22,margin:"8px 0"}}>{backtest.symbol} · {backtest.timeframe}</h2>
+          <p style={{fontSize:12,color:"var(--muted, #a1a1aa)",lineHeight:1.5}}>Candles: {backtest.candles.toLocaleString()} · {backtest.firstCandle} to {backtest.lastCandle}</p>
+          <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(125px,1fr))",gap:10,marginTop:14}}>
+            {[[ "Trades",backtest.tradeCount ],["Win rate",backtest.winRate+"%"],["Expectancy",backtest.expectancyR+"R"],["Profit factor",backtest.profitFactor ?? "—"],["Net result",backtest.netR+"R"],["Max drawdown",backtest.maxDrawdownR+"R"]].map(([label,value])=><div key={String(label)} style={{border:"1px solid var(--border, #30313b)",borderRadius:12,padding:12}}><div style={{fontSize:11,color:"var(--muted, #a1a1aa)"}}>{label}</div><strong style={{fontSize:21,display:"block",marginTop:5}}>{value}</strong></div>)}
+          </div>
+          <p style={{fontSize:13,color:"var(--muted, #a1a1aa)",marginTop:14}}>Detected {backtest.signalCount} sweep candidates · {backtest.wins} winning trades · {backtest.losses} losing trades.</p>
+          <h3 style={{fontSize:15,margin:"20px 0 8px"}}>Assumptions used</h3>
+          <ul style={{paddingLeft:20,fontSize:12,lineHeight:1.7,color:"var(--muted, #a1a1aa)"}}>{backtest.assumptions.map((x,i)=><li key={i}>{x}</li>)}</ul>
+          <h3 style={{fontSize:15,margin:"20px 0 8px"}}>Recent trades</h3>
+          <div style={{overflowX:"auto"}}>
+            <table style={{width:"100%",borderCollapse:"collapse",fontSize:12,minWidth:620}}>
+              <thead><tr>{["Side","Entry time","Entry","Stop","Target","Exit","Result"].map(x=><th key={x} style={{textAlign:"left",padding:8,borderBottom:"1px solid var(--border, #30313b)"}}>{x}</th>)}</tr></thead>
+              <tbody>{backtest.trades.slice(-30).reverse().map((t,i)=><tr key={i}>{[t.direction,t.entryTime,t.entry,t.stop,t.target,t.exit,t.r+"R · "+t.outcome].map((v,j)=><td key={j} style={{padding:8,borderBottom:"1px solid var(--border, #30313b)",whiteSpace:"nowrap"}}>{v}</td>)}</tr>)}</tbody>
+            </table>
+          </div>
+          <p style={{borderTop:"1px solid var(--border, #30313b)",paddingTop:12,marginTop:16,fontSize:11,color:"#9a7841"}}>Prototype engine. Results depend on data quality and provisional rule assumptions. No out-of-sample validation has been performed. Do not use this report as evidence of future profitability.</p>
+        </section>}
+\n        {analysis && <section style={{ ...panel, marginTop: 18 }}>
           <div style={{ color: "#55765d", fontSize: 12, fontWeight: 700, letterSpacing: 1 }}>ANALYSIS COMPLETE · REVIEW REQUIRED</div>
           <h2 style={{ fontSize: 22, margin: "10px 0" }}>Strategy breakdown</h2>
           <p style={{ lineHeight: 1.65, color: "var(--muted, #647064)" }}>{analysis.summary}</p>
