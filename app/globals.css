@@ -577,3 +577,65 @@ html,body,.app-shell,.main-panel{background:#0d0e11;color:#f4f4f5}
 @media(prefers-reduced-motion:reduce){
   .app-shell .chat-ambient,.app-shell .starter,.app-shell .message,.app-shell .ambient-core{animation:none!important}
 }
+
+
+/* VORTEX MOBILE-FIRST RESPONSIVE SYSTEM */
+:root { --mobile-gutter: 16px; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-behavior: smooth; }
+body { min-width: 320px; overflow-x: hidden; }
+button, a, input, textarea, select { touch-action: manipulation; }
+img, video, canvas, svg { max-width: 100%; }
+@media (max-width: 720px) {
+  html, body { width: 100%; overflow-x: clip; }
+  .app-shell { width: 100%; min-height: 100dvh; min-height: 100svh; }
+  .main-panel { width: 100%; min-width: 0; min-height: 100dvh; min-height: 100svh; }
+  .mobile-menu { display: inline-grid !important; place-items: center; width: 42px; height: 42px; margin-left: -8px; border-radius: 12px; }
+  .sidebar { position: fixed; z-index: 80; inset: 0 auto 0 0; height: 100dvh; height: 100svh; overflow-y: auto; overscroll-behavior: contain; transform: translateX(-105%); transition: transform .28s cubic-bezier(.2,.8,.2,1); box-shadow: 24px 0 70px #0009; }
+  .sidebar.sidebar-open { transform: translateX(0); }
+  .mobile-scrim { position: fixed; z-index: 70; inset: 0; display: block; width: 100%; height: 100%; border: 0; background: #030408b8; backdrop-filter: blur(5px); }
+  .topbar { position: sticky; top: 0; z-index: 30; padding: 0 12px !important; }
+  .topbar-actions { gap: 7px; }
+  .top-action { min-height: 44px; padding: 8px 10px; }
+  .conversation { min-height: 0; padding: 20px 14px 12px !important; }
+  .welcome { width: 100%; max-width: 560px; padding: 0 0 18px; }
+  .welcome h1 { max-width: 100%; font-size: clamp(36px, 10vw, 48px) !important; line-height: 1.04; letter-spacing: -2px !important; overflow-wrap: anywhere; }
+  .welcome-copy { font-size: 13px !important; line-height: 1.65; }
+  .chat-ambient { width: 100%; max-width: 100%; height: clamp(112px, 34vw, 155px) !important; margin: 0 0 20px !important; border-radius: 17px !important; }
+  .starter-list { grid-template-columns: minmax(0,1fr) !important; gap: 9px !important; }
+  .starter { min-height: 68px !important; padding: 12px !important; border-radius: 12px !important; }
+  .starter:hover { transform: none !important; }
+  .starter-copy { min-width: 0; }
+  .composer-wrap { position: sticky; bottom: 0; z-index: 25; width: 100% !important; padding: 9px 10px max(10px, env(safe-area-inset-bottom)) !important; }
+  .composer { width: 100%; max-width: 100%; border-radius: 15px !important; }
+  .composer textarea { width: 100%; min-height: 42px; max-height: 140px; font-size: 16px !important; line-height: 1.45; }
+  .composer-tools { gap: 8px; }
+  .composer-left { min-width: 0; }
+  .composer-hint { display: none !important; }
+  .tool-button { min-height: 44px; padding: 8px 10px; }
+  .send-button { width: 44px !important; height: 44px !important; flex: 0 0 44px; }
+  .has-messages { padding: 12px 10px 8px !important; }
+  .messages { width: 100% !important; padding: 4px 0 18px !important; }
+  .message { gap: 9px !important; margin: 17px 0 !important; }
+  .message-avatar { width: 30px !important; height: 30px !important; flex-basis: 30px !important; }
+  .message-content { min-width: 0; max-width: calc(100% - 39px); }
+  .message-content p { font-size: 14px !important; line-height: 1.7 !important; overflow-wrap: anywhere; }
+  .workflow-panel { position: relative; z-index: 28; width: calc(100% - 20px); max-height: 48dvh; overflow-y: auto; margin: 8px 10px; padding: 14px !important; }
+  .workflow-grid { grid-template-columns: repeat(2,minmax(0,1fr)) !important; gap: 8px !important; }
+  .workflow-card { min-width: 0; min-height: 94px; padding: 11px !important; }
+  .conversation-tools { flex-wrap: wrap; gap: 8px; }
+  .toast { bottom: calc(85px + env(safe-area-inset-bottom)); }
+}
+@media (max-width: 380px) {
+  .plans-link { display: none !important; }
+  .welcome h1 { font-size: 35px !important; }
+  .chat-ambient { height: 108px !important; }
+  .ambient-chip { display: none; }
+  .workflow-grid { grid-template-columns: 1fr !important; }
+}
+@media (hover: none) and (pointer: coarse) {
+  .nav-link, .saved-chat, .starter, .workflow-card, .top-action, .tool-button, .send-button { min-height: 44px; }
+  .starter:hover, .workflow-card:hover { transform: none !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
