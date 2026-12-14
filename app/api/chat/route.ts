@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
 
+type ChatMessage = { role: "user" | "assistant"; content: string };
+
 export async function POST(request: Request) {
   try {
     const body = await request.json();
@@ -9,6 +11,25 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Please enter a message." }, { status: 400 });
     }
 
+    // Keep only a short, validated conversation window. Never trust client-supplied roles or content types.
+    const history: ChatMessage[] = Array.isArray(body.history)
+      ? body.history
+          .filter((item: unknown): item is { role: string; content: string } =>
+            !!item &&
+            typeof item === "object" &&
+            "role" in item &&
+            "content" in item &&
+            typeof item.role === "string" &&
+            typeof item.content === "string" &&
+            (item.role === "user" || item.role === "assistant")
+          )
+          .slice(-20)
+          .map((item: { role: string; content: string }) => ({
+            role: item.role as ChatMessage["role"],
+            content: item.content.slice(0, 6000),
+          }))
+      : [];
+
     const apiKey = process.env.GEMINI_API_KEY;
     if (!apiKey) {
       return NextResponse.json(
@@ -16,6 +37,13 @@ export async function POST(request: Request) {
         { status: 503 }
       );
     }
+
+    const contents = [...history, { role: "user" as const, parts: [{ text: message }] }]
+      .map((item) => ({
+        role: item.role === "assistant" ? "model" : "user",
+        parts: [{ text: item.content ?? item.parts?.[0]?.text ?? "" }],
+      }))
+      .filter((item) => item.parts[0].text);
 
     const upstream = await fetch(
       `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(apiKey)}`,
@@ -25,10 +53,10 @@ export async function POST(request: Request) {
         body: JSON.stringify({
           systemInstruction: {
             parts: [{
-              text: "You are Vortex, a helpful, clear, friendly AI assistant created by Vortex AI Technologies. Be honest, useful, and concise."
+              text: "You are Vortex, a helpful, clear, friendly AI assistant created by Vortex AI Technologies. Use the previous messages in this conversation to maintain context and remember details the user has shared in this chat. Do not claim to remember information that is not present in the conversation. Be honest, useful, and concise."
             }]
           },
-          contents: [{ role: "user", parts: [{ text: message }] }],
+          contents,
           generationConfig: { temperature: 0.7, maxOutputTokens: 2048 }
         })
       }
@@ -44,7 +72,7 @@ export async function POST(request: Request) {
       } else if (upstream.status === 401) {
         error = "The Gemini API key was rejected. Create or check your key in Google AI Studio.";
       } else if (upstream.status === 404) {
-        error = "The selected Gemini model is unavailable for this API key. Vortex has been updated to a newer model; if this continues, check the model access in Google AI Studio.";
+        error = "The selected Gemini model is unavailable for this API key. Check model access in Google AI Studio.";
       } else if (upstream.status === 429 && (providerMessage.includes("quota") || providerMessage.includes("resource_exhausted"))) {
         error = "Vortex has reached the Gemini free-tier usage limit. Please wait for the quota to reset and try again.";
       } else if (upstream.status === 429) {
