@@ -265,3 +265,73 @@
 @media(prefers-reduced-motion:reduce){
   .yt-content,.yt-glow,.yt-play-orbit,.yt-play-button,.yt-float-card,.yt-nav,.yt-stat{animation:none!important;transition:none!important}
 }
+
+
+/* Creator Studio visual pass — cinematic imagery, layered depth and micro-interactions */
+.yt-shell{background:#090b10!important;color:#f4f5f8!important}
+.yt-main{background:radial-gradient(ellipse at 78% 0%,#a51e2a18,transparent 34%),#0b0d12!important}
+.yt-sidebar{background:linear-gradient(180deg,#11141b 0%,#0a0c11 100%)!important;border-right:1px solid #ffffff12;box-shadow:12px 0 40px #0005}
+.yt-brand-mark{background:linear-gradient(145deg,#ff625b,#a90e1c)!important;color:#fff!important;box-shadow:0 8px 22px #e3293544, inset 0 1px #ffffff80;transform:perspective(80px) rotateY(-12deg)}
+.yt-channel,.yt-sidebar-tip{background:linear-gradient(135deg,#1c202a,#12151c)!important;border-color:#ffffff16!important}
+.yt-nav{color:#a9afbd!important}.yt-nav:hover{background:#ffffff0b!important;color:#fff!important}.yt-nav.active{background:linear-gradient(100deg,#ef343f,#a91d2b)!important;color:white!important;box-shadow:0 7px 22px #e52e3c35}
+.yt-topbar{background:#0e1118eF!important;border-color:#ffffff12!important;backdrop-filter:blur(18px)}
+.yt-top-left,.yt-top-left b{color:#dce0e9!important}.yt-preview-status{color:#9aa2b2!important}
+.yt-content{max-width:1400px!important}
+.yt-page-head h1,.yt-section-title h3,.yt-panel-head h3,.yt-upload-side h3{color:#f4f5f8!important}
+.yt-page-head p,.yt-panel-head p{color:#9da5b4!important}
+.yt-eyebrow,.yt-panel-head small,.yt-section-title small,.yt-upload-side>small{color:#8e98aa!important}
+.yt-primary,.yt-connect{background:linear-gradient(135deg,#ff4a53,#c5172b)!important;box-shadow:0 9px 24px #e32b3b35,inset 0 1px #ffffff55!important}
+.yt-primary:hover,.yt-connect:hover{filter:brightness(1.12);box-shadow:0 12px 30px #e32b3b55!important}
+.yt-hero{min-height:330px!important;border:1px solid #ffffff1b!important;border-radius:18px!important;background:#10141e!important;box-shadow:0 24px 70px #0008, inset 0 1px #ffffff18;transform:translateZ(0)}
+.yt-hero:before{z-index:0!important;background:linear-gradient(90deg,#10131bf5 0%,#11151bd9 42%,#11151b35 100%),linear-gradient(0deg,#090b10aa,transparent 55%),url('https://images.unsplash.com/photo-1492619375914-88005aa9e8fb?auto=format&fit=crop&w=1500&q=85') center 44%/cover!important;opacity:.98}
+.yt-hero-copy{z-index:2!important;padding-left:42px!important}
+.yt-hero-copy h2{ text-shadow:0 5px 28px #0009}
+.yt-hero-visual{z-index:1;perspective:900px}
+.yt-play-orbit{width:230px!important;height:230px!important;border-color:#ffffff35!important;box-shadow:0 0 70px #f12d3b20,inset 0 0 50px #ffffff08;transform-style:preserve-3d}
+.yt-play-button{width:110px!important;height:82px!important;border-radius:25px!important;background:linear-gradient(145deg,#ff6a6f,#d20e2d 65%,#760b24)!important;box-shadow:0 22px 35px #0009,0 0 0 13px #ffffff0c,0 0 55px #ed293c66,inset 0 2px #ffffff75!important;font-size:34px!important;transform:rotate(-9deg) translateZ(35px)!important}
+.yt-glow{background:#ec293e55!important;filter:blur(38px)!important}
+.yt-float-card{background:linear-gradient(145deg,#ffffffed,#e8eaf0e8)!important;box-shadow:0 18px 38px #0008,0 1px #fff inset!important;transform:perspective(500px) rotateY(-8deg) rotateX(4deg)}
+.yt-float-card b{color:#151923!important}
+.yt-demo-banner{background:linear-gradient(110deg,#21151a,#17151d)!important;border-color:#ff52552b!important}
+.yt-demo-banner b{color:#ffe1e3!important}.yt-demo-banner small{color:#b6a9b1!important}
+.yt-stats-grid{gap:13px!important}
+.yt-stat,.yt-panel,.yt-video-list,.yt-insight-cards article{background:linear-gradient(145deg,#171b25,#10131b)!important;border:1px solid #ffffff13!important;box-shadow:0 14px 36px #0004,inset 0 1px #ffffff08!important;transition:transform .28s ease,border-color .28s ease,box-shadow .28s ease}
+.yt-stat:hover,.yt-panel:hover,.yt-insight-cards article:hover{transform:translateY(-4px);border-color:#ff4b553d!important;box-shadow:0 20px 45px #0007,0 0 25px #ed34400c!important}
+.yt-stat strong,.yt-video-views b,.yt-video-name b,.yt-alert-row b,.yt-rule b,.yt-ai-empty b,.yt-ai-reply p{color:#f0f2f7!important}
+.yt-stat small,.yt-stat>i,.yt-video-name small,.yt-video-views small,.yt-panel-head p,.yt-alert-row small,.yt-rule small,.yt-footnote{color:#929bac!important}
+.yt-stat>div>span,.yt-alert-icon,.yt-alert-bell{background:#f12f3b1b!important;color:#ff777d!important}
+.yt-chart-note{color:#8e98a8!important}
+.yt-grid-lines i{border-color:#ffffff12!important}
+.yt-y-labels,.yt-x-labels{color:#7f899b!important}
+.yt-video-list{overflow:hidden}
+.yt-video-row{border-color:#ffffff12!important;transition:background .2s ease}
+.yt-video-row:hover{background:#ffffff08}
+.yt-thumb{position:relative;overflow:hidden;border:1px solid #ffffff2b;box-shadow:0 7px 18px #0007;transform:perspective(300px) rotateY(-5deg)}
+.yt-thumb:after{content:"";position:absolute;inset:0;background:linear-gradient(135deg,#ffffff28,transparent 45%,#0008);pointer-events:none}
+.yt-thumb span{z-index:1;width:23px;height:23px;display:grid;place-items:center;border-radius:50%;background:#e92336e8;box-shadow:0 3px 12px #0008;font-size:9px}
+.yt-sample-tag{background:#ffffff10!important;color:#aeb5c4!important}
+.yt-insight-cards p{color:#a0a8b6!important}
+.yt-filter-row button{background:#151923!important;border-color:#ffffff18!important;color:#aab2c1!important}
+.yt-filter-row button.selected{background:#e62d3c24!important;border-color:#f34a55!important;color:#ff9298!important}
+.yt-form-panel input:not([type=file]),.yt-form-panel textarea,.yt-ai-input{background:#0d1119!important;border-color:#ffffff1b!important;color:#f2f3f7!important}
+.yt-form-panel input::placeholder,.yt-form-panel textarea::placeholder,.yt-ai-input textarea::placeholder{color:#778194!important}
+.yt-file-drop,.yt-thumb-upload{background:#111620!important;border-color:#ffffff25!important}
+.yt-file-drop b,.yt-thumb-upload b{color:#e5e8ef!important}
+.yt-upload-side .yt-check{border-color:#ffffff14!important;color:#c2c8d3!important}
+.yt-side-tip,.yt-alert-note{background:#21171b!important;color:#c6aeb1!important}
+.yt-side-tip b{color:#ff9ba0!important}.yt-side-tip p{color:#b9a6aa!important}
+.yt-ai-welcome{background:linear-gradient(145deg,#24141b,#111722 70%,#35151e)!important;border:1px solid #ffffff1c;box-shadow:0 20px 50px #0007}
+.yt-ai-orb{background:linear-gradient(145deg,#ff5d67,#a30f2b)!important;color:white!important;box-shadow:0 10px 30px #f42d4355,0 0 0 8px #ffffff08,inset 0 1px #ffffff70}
+.yt-ai-chat{background:linear-gradient(145deg,#171b25,#10131b)!important}
+.yt-ai-empty>span{background:#f12f3b1b!important;color:#ff747c!important}
+.yt-ai-reply>span{background:#f12f3b24!important;color:#ff858b!important}
+.yt-toast{background:#171b25!important;border-color:#ffffff20!important;color:#f1e8e9!important;box-shadow:0 15px 40px #0009!important}
+.yt-footer{border-color:#ffffff12!important;color:#727d90!important}
+.yt-scrim{background:#02040acc!important}
+@keyframes yt-depth-drift{0%,100%{transform:translate3d(0,0,0) rotateX(0)}50%{transform:translate3d(0,-7px,12px) rotateX(2deg)}}
+.yt-stat:nth-child(2){animation:yt-depth-drift 7s ease-in-out infinite}
+.yt-stat:nth-child(4){animation:yt-depth-drift 8s ease-in-out infinite reverse}
+.yt-hero-visual .yt-float-top{animation:yt-card-float 5.5s ease-in-out infinite}
+.yt-hero-visual .yt-float-bottom{animation:yt-card-float 6.5s ease-in-out infinite reverse}
+@media(max-width:720px){.yt-hero{min-height:390px!important}.yt-hero:before{background:linear-gradient(180deg,#10131beF 0%,#11151bba 52%,#11151b40 100%),url('https://images.unsplash.com/photo-1492619375914-88005aa9e8fb?auto=format&fit=crop&w=1000&q=80') center/cover!important}.yt-hero-copy{padding:25px 22px 150px!important}.yt-hero-visual{position:absolute;right:0;bottom:18px;width:100%;min-height:150px;opacity:.9}.yt-play-orbit{width:140px!important;height:140px!important}.yt-play-button{width:70px!important;height:52px!important;font-size:23px!important}.yt-float-card{padding:8px 10px}.yt-float-top{right:2%;top:2%}.yt-float-bottom{left:2%;bottom:3%}.yt-hero-footer{z-index:3}.yt-page-head{align-items:flex-start}.yt-stats-grid{gap:9px!important}}
+@media(prefers-reduced-motion:reduce){.yt-stat:nth-child(2),.yt-stat:nth-child(4){animation:none!important}}
