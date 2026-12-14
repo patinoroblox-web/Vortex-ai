@@ -38,12 +38,13 @@ export async function POST(request: Request) {
       );
     }
 
-    const contents = [...history, { role: "user" as const, parts: [{ text: message }] }]
-      .map((item) => ({
+    const contents = [
+      ...history.map((item) => ({
         role: item.role === "assistant" ? "model" : "user",
-        parts: [{ text: item.content ?? item.parts?.[0]?.text ?? "" }],
-      }))
-      .filter((item) => item.parts[0].text);
+        parts: [{ text: item.content }],
+      })),
+      { role: "user", parts: [{ text: message }] },
+    ];
 
     const upstream = await fetch(
       `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(apiKey)}`,
