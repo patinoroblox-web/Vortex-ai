@@ -24,7 +24,7 @@ export default function LiveBacktestChat(){
  const card:CSSProperties={background:"#121b16",border:"1px solid #26372d",borderRadius:16,padding:16};
  async function prepare(){
   setError("");setBusy(true);setPlaying(false);
-  try{const parsed=parseCandles(csv);if(parsed.length<30)throw new Error("Please provide at least 30 candles.");const res=await fetch("/api/trading/backtest",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({csv})});const data=await res.json();if(!res.ok)throw new Error(data.error||"Backtest failed.");setCandles(parsed);setResult(data.result);setIndex(0);setStarted(true);}
+  try{if(new Blob([csv]).size>3_500_000)throw new Error("This CSV is too large to send in one request. Please split it into smaller date-range files (under 3.5 MB each).");const parsed=parseCandles(csv);if(parsed.length<30)throw new Error("Please provide at least 30 candles.");const res=await fetch("/api/trading/backtest",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({csv})});const raw=await res.text();let data:any;try{data=JSON.parse(raw);}catch{throw new Error(res.status===413||raw.toLowerCase().includes("request entity")?"The CSV request is too large for the server. Split the data into smaller files (under 3.5 MB each) and run them separately.":`Server returned a non-JSON error (HTTP ${res.status}). Please try again.`);}if(!res.ok)throw new Error(data.error||"Backtest failed.");setCandles(parsed);setResult(data.result);setIndex(0);setStarted(true);}
   catch(e){setError(e instanceof Error?e.message:"Could not prepare replay.");}
   finally{setBusy(false);}
  }
