@@ -1,0 +1,57 @@
+"use client";
+
+import { useEffect, useMemo, useState, type CSSProperties } from "react";
+
+type Candle = { time:string; open:number; high:number; low:number; close:number; spread:number };
+type Trade = { direction:string; signalTime:string; entryTime:string; exitTime:string; entry:number; stop:number; target:number; exit:number; outcome:string; r:number; durationBars:number };
+type Result = { candles:number; tradeCount:number; winRate:number; netR:number; maxDrawdownR:number; trades:Trade[]; assumptions:string[] };
+
+function parseCandles(csv:string):Candle[] {
+  const lines=csv.trim().split(/\r?\n/).filter(Boolean);
+  const h=lines[0].split(",").map(x=>x.trim().toLowerCase());
+  const ix=(names:string[])=>h.findIndex(x=>names.includes(x));
+  const ti=ix(["time","timestamp","datetime","date"]), oi=ix(["open"]), hi=ix(["high"]), li=ix(["low"]), ci=ix(["close"]), si=ix(["spread"]);
+  if([ti,oi,hi,li,ci].some(x=>x<0)) throw new Error("CSV needs time,open,high,low,close headers.");
+  return lines.slice(1).map((line,i)=>{const p=line.split(",").map(x=>x.trim());const c={time:p[ti],open:Number(p[oi]),high:Number(p[hi]),low:Number(p[li]),close:Number(p[ci]),spread:si>=0?Math.max(0,Number(p[si])||0):0.00012};if(!c.time||![c.open,c.high,c.low,c.close].every(Number.isFinite))throw new Error("Invalid candle on line "+(i+2));return c;});
+}
+
+export default function LiveBacktestChat(){
+ const [csv,setCsv]=useState(""); const [candles,setCandles]=useState<Candle[]>([]); const [result,setResult]=useState<Result|null>(null);
+ const [index,setIndex]=useState(0); const [playing,setPlaying]=useState(false); const [speed,setSpeed]=useState(1); const [busy,setBusy]=useState(false); const [error,setError]=useState("");
+ const [fileName,setFileName]=useState("");
+ const [started,setStarted]=useState(false);
+ const field:CSSProperties={width:"100%",padding:12,borderRadius:12,border:"1px solid #303b35",background:"#111a16",color:"#e9f1eb",fontSize:13};
+ const card:CSSProperties={background:"#121b16",border:"1px solid #26372d",borderRadius:16,padding:16};
+ async function prepare(){
+  setError("");setBusy(true);setPlaying(false);
+  try{const parsed=parseCandles(csv);if(parsed.length<30)throw new Error("Please provide at least 30 candles.");const res=await fetch("/api/trading/backtest",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({csv})});const data=await res.json();if(!res.ok)throw new Error(data.error||"Backtest failed.");setCandles(parsed);setResult(data.result);setIndex(0);setStarted(true);}
+  catch(e){setError(e instanceof Error?e.message:"Could not prepare replay.");}
+  finally{setBusy(false);}
+ }
+ useEffect(()=>{if(!playing)return;const timer=window.setInterval(()=>setIndex(v=>{if(v>=candles.length-1){setPlaying(false);return v;}return v+1;}),Math.max(35,500/speed));return()=>window.clearInterval(timer);},[playing,candles.length,speed]);
+ const current=candles[index];
+ const tradeRows=useMemo(()=>result?.trades.map(t=>({...t,entryIndex:candles.findIndex(c=>c.time===t.entryTime),exitIndex:candles.findIndex(c=>c.time===t.exitTime),signalIndex:candles.findIndex(c=>c.time===t.signalTime)}))??[],[result,candles]);
+ const active=tradeRows.find(t=>t.entryIndex>=0&&t.exitIndex>=0&&index>=t.entryIndex&&index<t.exitIndex);
+ const closed=tradeRows.filter(t=>t.exitIndex>=0&&t.exitIndex<=index);
+ const currentR=active&&current?+(((current.close-active.entry)*(active.direction==="BUY"?1:-1))/Math.abs(active.entry-active.stop)).toFixed(2):null;
+ const visibleEvents=tradeRows.filter(t=>t.signalIndex>=0&&t.signalIndex<=index).slice(-5).reverse();
+ const closes=candles.slice(Math.max(0,index-59),index+1).map(c=>c.close);
+ const min=Math.min(...closes),max=Math.max(...closes),range=Math.max(max-min,0.00001);
+ const points=closes.map((v,i)=>`${(i/Math.max(1,closes.length-1))*600},${140-((v-min)/range)*120}`).join(" ");
+ const fmt=(n:number)=>n.toFixed(5);
+ return <main style={{minHeight:"100vh",background:"#0b120e",color:"#e7efe9",padding:"22px 14px 50px",fontFamily:"Arial,sans-serif"}}>
+  <div style={{maxWidth:1050,margin:"0 auto"}}>
+   <a href="/trading-lab" style={{color:"#9bc7a6",textDecoration:"none",fontSize:13}}>← Trading Lab</a>
+   <header style={{padding:"26px 0 20px"}}><div style={{fontSize:11,letterSpacing:2,color:"#83b991",fontWeight:700}}>VORTEX · PAPER REPLAY ROOM</div><h1 style={{fontSize:"clamp(30px,6vw,44px)",margin:"8px 0"}}>Live Backtesting Chat</h1><p style={{color:"#a1b2a6",lineHeight:1.6,maxWidth:650,margin:0}}>Watch historical EURUSD 5-minute candles replay, see demo trades activate, and follow Vortex's rule-based commentary candle by candle.</p></header>
+   {!started&&<section style={{...card,display:"grid",gap:12}}><h2 style={{fontSize:19,margin:0}}>Load historical EURUSD M5 data</h2><label style={{fontSize:13,color:"#b9c9be"}}>Choose CSV file<input type="file" accept=".csv,text/csv" onChange={async e=>{const f=e.target.files?.[0];if(f){setFileName(f.name);setCsv(await f.text());}}} style={{...field,display:"block",marginTop:8}}/></label>{fileName&&<small style={{color:"#9bc7a6"}}>{fileName}</small>}<label style={{fontSize:13,color:"#b9c9be"}}>Or paste CSV<textarea rows={6} value={csv} onChange={e=>setCsv(e.target.value)} placeholder="time,open,high,low,close,spread" style={{...field,display:"block",marginTop:8,fontFamily:"monospace"}}/></label>{error&&<p style={{color:"#ff9d91",fontSize:13}}>{error}</p>}<button onClick={prepare} disabled={busy||!csv.trim()} style={{padding:14,border:0,borderRadius:12,background:"#43845a",color:"white",fontWeight:700,opacity:busy||!csv.trim()?.55:1}}>{busy?"Preparing replay…":"Prepare backtest & open live chat"}</button><small style={{color:"#82958a",lineHeight:1.5}}>This uses the same historical simulation engine as the Trading Lab. No broker connection or live orders. CSV must contain chronological 5-minute candles.</small></section>}
+   {started&&result&&current&&<><section style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(135px,1fr))",gap:9,marginBottom:12}}>{[["EURUSD",fmt(current.close)],["Candle",`${index+1} / ${candles.length}`],["Closed trades",String(closed.length)],["Demo position",active?active.direction:"FLAT"],["Floating P/L",currentR===null?"—":currentR+"R"]].map(([k,v])=><div key={k} style={card}><div style={{fontSize:11,color:"#91a698"}}>{k}</div><strong style={{fontSize:20,display:"block",marginTop:7}}>{v}</strong></div>)}</section>
+    <section style={{...card,marginBottom:12}}><div style={{display:"flex",justifyContent:"space-between",gap:10,flexWrap:"wrap"}}><div><b>EURUSD · M5 candle replay</b><div style={{fontSize:12,color:"#93a79a",marginTop:5}}>{current.time}</div></div><span style={{fontSize:12,color:playing?"#8de0a1":"#b8c6bc"}}>{playing?"● REPLAYING":"Ⅱ PAUSED"}</span></div><svg viewBox="0 0 600 160" role="img" aria-label="Recent EURUSD close prices" style={{width:"100%",height:180,marginTop:12,background:"#0d1511",borderRadius:12}}><polyline points={points} fill="none" stroke="#8fc99b" strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round"/><line x1="0" y1="145" x2="600" y2="145" stroke="#26372d"/></svg><input type="range" min={0} max={Math.max(0,candles.length-1)} value={index} onChange={e=>{setPlaying(false);setIndex(Number(e.target.value));}} style={{width:"100%"}}/><div style={{display:"flex",gap:8,flexWrap:"wrap",alignItems:"center",marginTop:12}}><button onClick={()=>setPlaying(!playing)} style={{padding:"10px 16px",border:0,borderRadius:10,background:"#43845a",color:"white",fontWeight:700}}>{playing?"Pause":"▶ Play"}</button><button onClick={()=>{setPlaying(false);setIndex(0);}} style={{padding:"10px 14px",border:"1px solid #405348",borderRadius:10,background:"transparent",color:"#dce9df"}}>Reset</button><label style={{fontSize:12,color:"#9eb1a4"}}>Speed <select value={speed} onChange={e=>setSpeed(Number(e.target.value))} style={{marginLeft:6,padding:8,borderRadius:8,background:"#1a2920",color:"white",border:"1px solid #405348"}}><option value={1}>1×</option><option value={2}>2×</option><option value={5}>5×</option><option value={10}>10×</option><option value={20}>20×</option></select></label><button onClick={()=>{setPlaying(false);setStarted(false);setResult(null);setCandles([]);}} style={{marginLeft:"auto",padding:"10px 12px",border:"1px solid #405348",borderRadius:10,background:"transparent",color:"#dce9df"}}>Load another CSV</button></div></section>
+    <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(270px,1fr))",gap:12}}>
+     <section style={card}><h2 style={{fontSize:17,margin:"0 0 12px"}}>Vortex live chat</h2><div style={{display:"grid",gap:10,maxHeight:380,overflowY:"auto"}}><div style={{background:"#1a2920",borderRadius:12,padding:12,fontSize:13,lineHeight:1.55}}><b style={{color:"#a8d7b2"}}>Vortex</b><p style={{margin:"6px 0 0"}}>Replay initialized. I will only mark a setup when the backtest engine identifies a rule-based signal. This is historical playback, not a prediction.</p></div>{visibleEvents.map((t,i)=><div key={t.entryTime} style={{background:"#17221b",borderRadius:12,padding:12,fontSize:13,lineHeight:1.5}}><b style={{color:t.direction==="BUY"?"#8de0a1":"#f0a18e"}}>Vortex · {t.direction} setup</b><p style={{margin:"6px 0"}}>Liquidity sweep at {t.signalTime}. Confirmation and next-candle entry: {t.entryTime}. Entry {fmt(t.entry)}, SL {fmt(t.stop)}, TP {fmt(t.target)}.</p>{index>=t.exitIndex&&t.exitIndex>=0&&<p style={{margin:0,color:t.r>0?"#8de0a1":"#f0a18e"}}>Trade closed: {t.outcome} · {t.r}R at {t.exitTime}.</p>}</div>)}</div><p style={{fontSize:11,color:"#82958a",marginBottom:0}}>Commentary reflects detected historical events; it does not use a live AI model on every tick.</p></section>
+     <section style={card}><h2 style={{fontSize:17,margin:"0 0 12px"}}>Demo trade monitor</h2>{active?<><div style={{fontSize:12,color:"#8eb99a"}}>OPEN HISTORICAL POSITION</div><h3 style={{fontSize:25,margin:"8px 0",color:active.direction==="BUY"?"#8de0a1":"#f0a18e"}}>{active.direction} EURUSD</h3><p style={{fontSize:13,lineHeight:1.8,color:"#c0cec4"}}>Entry: {fmt(active.entry)}<br/>Stop loss: {fmt(active.stop)}<br/>Take profit: {fmt(active.target)}<br/>Current close: {fmt(current.close)}<br/>Unrealized: {currentR}R</p></>:<p style={{fontSize:13,color:"#9fb0a4"}}>No open demo position at this candle. Vortex is waiting for a valid setup or the next trade event.</p>}<div style={{borderTop:"1px solid #2a3a30",paddingTop:12,marginTop:12}}><b style={{fontSize:13}}>Replay summary</b><p style={{fontSize:13,color:"#a9b9ad",lineHeight:1.7}}>Trades in full dataset: {result.tradeCount}<br/>Full-data win rate: {result.winRate}%<br/>Full-data net: {result.netR}R<br/>Full-data max drawdown: {result.maxDrawdownR}R</p></div></section>
+    </div>
+    <section style={{...card,marginTop:12}}><h2 style={{fontSize:17,margin:"0 0 10px"}}>Trade log · {closed.length} closed so far</h2><div style={{overflowX:"auto"}}><table style={{width:"100%",borderCollapse:"collapse",fontSize:12,minWidth:560}}><thead><tr>{["Side","Entry time","Entry","SL","TP","Result"].map(x=><th key={x} style={{textAlign:"left",padding:8,borderBottom:"1px solid #314238"}}>{x}</th>)}</tr></thead><tbody>{closed.slice(-15).reverse().map((t,i)=><tr key={i}>{[t.direction,t.entryTime,fmt(t.entry),fmt(t.stop),fmt(t.target),t.r+"R · "+t.outcome].map((v,j)=><td key={j} style={{padding:8,borderBottom:"1px solid #26372d",whiteSpace:"nowrap"}}>{v}</td>)}</tr>)}</tbody></table></div></section>
+   </>}
+  </div>
+ </main>;
+}
