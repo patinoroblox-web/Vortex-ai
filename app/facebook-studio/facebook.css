@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap');
 :root{--ink:#263329;--muted:#858d82;--line:#e7e8df;--paper:#f7f7f1;--white:#fffefa;--green:#315b43;--green2:#456e51;--sage:#dfe8dc;--peach:#f0c8ad}
 *{box-sizing:border-box}
 .fb-shell{min-height:100vh;display:flex;background:var(--paper);color:var(--ink);font-family:'DM Sans',sans-serif}
@@ -284,3 +284,67 @@
 .fb-shell p{ text-wrap:pretty }
 .fb-shell button{letter-spacing:.05px}
 @media(max-width:760px){.fb-heading-row h1{font-size:clamp(32px,9vw,43px);letter-spacing:-2px}.fb-showcase-heading h3{font-size:19px}}
+
+
+/* Vortex polish pass — richer blue-violet palette and dimensional Facebook mark */
+.fb-shell{
+  --ink:#202944;--muted:#7e89a5;--line:#e4e8f3;--paper:#f5f7fc;--white:#ffffff;
+  --electric:#6558e8;--aqua:#5edbd6;--night:#111a32;
+  background:
+    radial-gradient(ellipse at 88% 4%,#e8e7ff88,transparent 28%),
+    radial-gradient(ellipse at 5% 88%,#dff8f488,transparent 25%),#f5f7fc;
+  color:#202944;
+}
+.fb-sidebar{background:linear-gradient(165deg,#111a32 0%,#182747 62%,#20224a 100%);border-right:1px solid #ffffff0d}
+.fb-page-switch{background:linear-gradient(120deg,#202f53,#25375a);border-color:#40517a;box-shadow:inset 0 1px #ffffff0b,0 10px 24px #070d1e35}
+.fb-page-avatar.fb-facebook-3d{
+  position:relative;isolation:isolate;overflow:visible;perspective:160px;
+  width:34px;height:34px;flex:0 0 34px;border:1px solid #a8d8ff88;border-radius:10px;
+  display:grid;place-items:center;
+  background:linear-gradient(145deg,#8bd4ff 0%,#2588f4 35%,#0866df 72%,#0646a8 100%);
+  box-shadow:inset 2px 2px 4px #ffffff9c,inset -4px -5px 8px #043c9d99,0 5px 0 #073b8d,0 8px 13px #020d2d88,0 0 20px #278bff44;
+  transform:translateY(-2px) rotateY(-13deg) rotateX(7deg);
+  transition:transform .35s cubic-bezier(.2,.8,.2,1),filter .35s;
+}
+.fb-page-avatar.fb-facebook-3d:before{
+  content:"";position:absolute;inset:2px;border-radius:8px;z-index:-1;
+  background:linear-gradient(135deg,#ffffff44,transparent 42%,#002d8a55);
+}
+.fb-page-avatar.fb-facebook-3d:after{
+  content:"";position:absolute;left:7px;right:7px;bottom:-6px;height:7px;border-radius:50%;
+  background:#050d25aa;filter:blur(5px);z-index:-2;
+}
+.fb-facebook-3d span{
+  display:block;color:#fff;font-family:Arial,sans-serif;font-size:31px;font-weight:800;
+  line-height:1;letter-spacing:-2px;text-shadow:1px 1px 0 #a9dcff,2px 2px 0 #1764c6,3px 4px 0 #06428e,0 5px 8px #00265e99;
+  transform:translate(1px,3px);
+}
+.fb-page-switch:hover .fb-facebook-3d{transform:translateY(-4px) rotateY(0deg) rotateX(0deg);filter:brightness(1.12)}
+.fb-brand{color:#f7f8ff}
+.fb-brand-sub{color:#9eadd0}
+.fb-nav{color:#b7c3df}
+.fb-nav:hover{background:#ffffff0c;color:#fff}
+.fb-nav.selected{background:linear-gradient(105deg,#dcd9ff,#d8f8f5);color:#252b59;box-shadow:0 5px 18px #050d251c}
+.fb-nav-marker{background:#6a5bea;box-shadow:0 0 12px #8d83ff}
+.fb-heading-row h1{color:#202944;text-shadow:0 2px 20px #dce2ff66}
+.fb-heading-row h1 em{color:#6b5cce}
+.fb-eyebrow,.fb-overline{color:#7375aa}
+.fb-primary,.fb-connect{background:linear-gradient(115deg,#6154df 0%,#427de5 58%,#35a9c7 100%);box-shadow:0 7px 18px #5754cb30}
+.fb-primary:hover,.fb-connect:hover{background:linear-gradient(115deg,#5144ca,#326bd1 58%,#238eae);box-shadow:0 10px 25px #5754cb42;transform:translateY(-1px)}
+.fb-hero{background:#111d39;box-shadow:0 22px 55px #25345d26}
+.fb-hero:before{background:radial-gradient(ellipse at 75% 35%,#8c70ff77,transparent 32%),radial-gradient(ellipse at 92% 84%,#36d7d477,transparent 34%),linear-gradient(118deg,#101c37 0%,#263b69 54%,#55458d 100%)}
+.fb-creative-showcase{border-color:#e0e4f4;background:linear-gradient(125deg,#f0efff 0%,#f7faff 52%,#eafaf8 100%);box-shadow:0 12px 30px #25345d0a}
+.fb-showcase-heading h3{color:#252d50}
+.fb-stat-panel,.fb-next-panel,.fb-panel{border-color:#e3e7f2;background:#ffffffed;box-shadow:0 10px 30px #26345c09}
+.fb-stat strong{color:#252e53}
+.fb-table{border-color:#e1e6f1;background:#ffffffed;box-shadow:0 10px 28px #26345c08}
+.fb-table-head{background:#f0f2fb;color:#828ba9}
+.fb-table-row{border-color:#edf0f7;color:#74809a}
+.fb-post-title b{color:#303a5d}
+.fb-bottom-note{border-color:#e1e5f2;background:linear-gradient(110deg,#f0efff,#edfaf8)}
+.fb-panel-title h2,.fb-feature-card h2,.fb-empty-panel h2{color:#252d50}
+.fb-panel textarea,.fb-panel select,.fb-preview{border-color:#e3e7f2;background:#fbfcff;color:#34405f}
+.fb-shell :focus-visible{outline:3px solid #7b70ec88;outline-offset:3px}
+.fb-hero,.fb-creative-showcase,.fb-stat-panel,.fb-next-panel,.fb-panel,.fb-showcase-card{transition:box-shadow .35s,border-color .35s,transform .35s}
+.fb-stat-panel:hover,.fb-next-panel:hover{box-shadow:0 16px 38px #26345c12}
+@media(max-width:760px){.fb-page-avatar.fb-facebook-3d{width:32px;height:32px;flex-basis:32px}.fb-facebook-3d span{font-size:29px}}
