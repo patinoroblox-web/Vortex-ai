@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useState } from "react";
+import { FormEvent, useEffect, useState } from "react";
 
 type Message = { role: "user" | "assistant"; content: string };
 
@@ -16,6 +16,18 @@ export default function Home() {
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [savedChats, setSavedChats] = useState<{ title: string; messages: Message[] }[]>([]);
+
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem("vortex-chat-history");
+      if (saved) setSavedChats(JSON.parse(saved));
+    } catch { localStorage.removeItem("vortex-chat-history"); }
+  }, []);
+
+  useEffect(() => {
+    if (messages.length) localStorage.setItem("vortex-current-chat", JSON.stringify(messages));
+  }, [messages]);
 
   async function sendMessage(event?: FormEvent, preset?: string) {
     event?.preventDefault();
@@ -43,7 +55,15 @@ export default function Home() {
     }
   }
 
-  function newChat() { setMessages([]); setInput(""); }
+  function newChat() {
+    if (messages.length) {
+      const title = messages.find((item) => item.role === "user")?.content.slice(0, 38) ?? "New conversation";
+      const next = [{ title, messages }, ...savedChats.filter((chat) => chat.title !== title)].slice(0, 12);
+      setSavedChats(next);
+      localStorage.setItem("vortex-chat-history", JSON.stringify(next));
+    }
+    setMessages([]); setInput(""); localStorage.removeItem("vortex-current-chat");
+  }
 
   return (
     <main className="shell">
@@ -51,7 +71,7 @@ export default function Home() {
         <a className="brand" href="#"><span className="brand-mark">V</span><span>vortex<span className="brand-light">.ai</span></span></a>
         <button className="new-chat" onClick={newChat}><span>＋</span> New chat</button>
         <div className="side-label">WORKSPACE</div>
-        <div className="side-item active"><span>◈</span> Chat</div>
+        <div className="side-item active"><span>◈</span> Chat</div>\n        <div className="side-label">RECENT CHATS</div>\n        <div className="saved-chats">{savedChats.map((chat, index) => <button className="saved-chat" key={index} onClick={() => { setMessages(chat.messages); setMenuOpen(false); }}>{chat.title}</button>)}</div>
         <div className="side-item"><span>⌘</span> Explore</div>
         <div className="side-bottom"><div className="profile"><div className="avatar">V</div><div><strong>Vortex AI</strong><small>Personal workspace</small></div><span className="more">•••</span></div></div>
       </aside>
