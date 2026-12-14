@@ -30,7 +30,11 @@ export async function POST(request: Request) {
           }))
       : [];
 
-    const apiKey = process.env.GEMINI_API_KEY;\n    const systemPrompt = typeof body.systemPrompt === "string" ? body.systemPrompt.slice(0, 4000) : "You are Vortex, a helpful, clear, friendly AI assistant created by Vortex AI. Use the previous messages in this conversation to maintain context. Be honest, useful, and concise.";
+    const apiKey = process.env.GEMINI_API_KEY;
+    const systemPrompt =
+      typeof body.systemPrompt === "string"
+        ? body.systemPrompt.slice(0, 4000)
+        : "You are Vortex, a helpful, clear, friendly AI assistant created by Vortex AI. Use the previous messages in this conversation to maintain context. Be honest, useful, and concise.";
     if (!apiKey) {
       return NextResponse.json(
         { error: "The Gemini API key is missing. Add GEMINI_API_KEY in Vercel, then redeploy." },
