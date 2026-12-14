@@ -4,58 +4,68 @@ export async function POST(request: Request) {
   try {
     const body = await request.json();
     const message = typeof body.message === "string" ? body.message.trim() : "";
+
     if (!message) {
       return NextResponse.json({ error: "Please enter a message." }, { status: 400 });
     }
 
-    const apiKey = process.env.OPENAI_API_KEY;
+    const apiKey = process.env.GEMINI_API_KEY;
     if (!apiKey) {
       return NextResponse.json(
-        { error: "The AI key is missing. Add OPENAI_API_KEY in Vercel, then redeploy." },
+        { error: "The Gemini API key is missing. Add GEMINI_API_KEY in Vercel, then redeploy." },
         { status: 503 }
       );
     }
 
-    const upstream = await fetch("https://api.openai.com/v1/chat/completions", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${apiKey}`,
-      },
-      body: JSON.stringify({
-        model: "gpt-4o-mini",
-        messages: [
-          {
-            role: "system",
-            content: "You are Vortex, a helpful, clear, friendly AI assistant created by Vortex AI Technologies.",
+    const upstream = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          systemInstruction: {
+            parts: [{
+              text: "You are Vortex, a helpful, clear, friendly AI assistant created by Vortex AI Technologies. Be honest, useful, and concise."
+            }]
           },
-          { role: "user", content: message },
-        ],
-      }),
-    });
+          contents: [{ role: "user", parts: [{ text: message }] }],
+          generationConfig: { temperature: 0.7, maxOutputTokens: 2048 }
+        })
+      }
+    );
 
     const data = await upstream.json().catch(() => ({}));
     if (!upstream.ok) {
-      const code = data?.error?.code ?? data?.error?.type ?? "";
-      let error = "The AI provider rejected the request. Please try again.";
-      if (upstream.status === 401) {
-        error = "Your OpenAI API key was rejected. Check that OPENAI_API_KEY is correct and active in Vercel.";
-      } else if (upstream.status === 429 && (code === "insufficient_quota" || String(data?.error?.message ?? "").toLowerCase().includes("quota"))) {
-        error = "Your OpenAI API account has no available API credits or has reached its billing limit. Check API billing and usage.";
+      const providerMessage = String(data?.error?.message ?? "").toLowerCase();
+      let error = "The Gemini AI service couldn't process the request. Please try again.";
+
+      if (upstream.status === 400 || upstream.status === 403) {
+        error = "Gemini rejected the API key or request. Check that GEMINI_API_KEY is valid and its API is enabled.";
+      } else if (upstream.status === 401) {
+        error = "The Gemini API key was rejected. Create or check your key in Google AI Studio.";
+      } else if (upstream.status === 429 && (providerMessage.includes("quota") || providerMessage.includes("resource_exhausted"))) {
+        error = "Vortex has reached the Gemini free-tier usage limit. Please wait for the quota to reset and try again.";
       } else if (upstream.status === 429) {
-        error = "The AI service is receiving too many requests. Wait a moment and try again.";
-      } else if (upstream.status === 404) {
-        error = "The selected AI model is unavailable to this API project. Check model access.";
+        error = "Gemini is receiving too many requests. Wait a moment and try again.";
       }
-      console.error("Vortex AI provider error:", upstream.status, code);
+
+      console.error("Vortex Gemini provider error:", upstream.status, data?.error?.status ?? "unknown");
       return NextResponse.json({ error }, { status: 502 });
     }
 
-    const reply = data?.choices?.[0]?.message?.content;
-    if (typeof reply !== "string" || !reply.trim()) {
-      console.error("Vortex AI returned an empty response.");
-      return NextResponse.json({ error: "The AI service returned an empty response. Please try again." }, { status: 502 });
+    const reply = data?.candidates?.[0]?.content?.parts
+      ?.map((part: { text?: string }) => part.text ?? "")
+      .join("")
+      .trim();
+
+    if (typeof reply !== "string" || !reply) {
+      console.error("Vortex Gemini returned no text.", data?.promptFeedback?.blockReason ?? "no candidate text");
+      return NextResponse.json(
+        { error: "Gemini returned no text for that message. Please try asking another way." },
+        { status: 502 }
+      );
     }
+
     return NextResponse.json({ reply });
   } catch (error) {
     console.error("Vortex chat route error:", error);
