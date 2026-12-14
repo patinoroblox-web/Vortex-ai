@@ -18,7 +18,7 @@ export async function POST(request: Request) {
     }
 
     const upstream = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
+      `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(apiKey)}`,
       {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -43,13 +43,15 @@ export async function POST(request: Request) {
         error = "Gemini rejected the API key or request. Check that GEMINI_API_KEY is valid and its API is enabled.";
       } else if (upstream.status === 401) {
         error = "The Gemini API key was rejected. Create or check your key in Google AI Studio.";
+      } else if (upstream.status === 404) {
+        error = "The selected Gemini model is unavailable for this API key. Vortex has been updated to a newer model; if this continues, check the model access in Google AI Studio.";
       } else if (upstream.status === 429 && (providerMessage.includes("quota") || providerMessage.includes("resource_exhausted"))) {
         error = "Vortex has reached the Gemini free-tier usage limit. Please wait for the quota to reset and try again.";
       } else if (upstream.status === 429) {
         error = "Gemini is receiving too many requests. Wait a moment and try again.";
       }
 
-      console.error("Vortex Gemini provider error:", upstream.status, data?.error?.status ?? "unknown");
+      console.error("Vortex Gemini provider error:", upstream.status, data?.error?.status ?? "unknown", data?.error?.message ?? "No provider message");
       return NextResponse.json({ error }, { status: 502 });
     }
 
