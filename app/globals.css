@@ -174,3 +174,132 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{
  html{scroll-behavior:auto}
  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
 }
+
+
+/* Vortex chat refinement — editorial workspace, tactile surfaces, calmer depth */
+.main-panel{
+  position:relative;isolation:isolate;
+  background:
+    radial-gradient(ellipse at 52% 24%,rgba(224,235,221,.42),transparent 44%),
+    linear-gradient(180deg,#fcfcf9 0%,#f8f9f5 100%);
+}
+.main-panel:before{
+  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.22;
+  background-image:radial-gradient(#b8c8b7 .65px,transparent .65px);
+  background-size:19px 19px;
+  mask-image:linear-gradient(to bottom,rgba(0,0,0,.28),transparent 55%);
+}
+.topbar{
+  position:relative;z-index:2;height:66px;flex-basis:66px;
+  padding:0 clamp(18px,3vw,42px);background:rgba(252,252,249,.82);
+  backdrop-filter:blur(16px);border-bottom-color:rgba(222,228,219,.82);
+}
+.breadcrumb{font-size:11px;letter-spacing:.01em}
+.breadcrumb strong{font-weight:650}
+.top-action{padding:8px 12px;border-radius:8px;background:rgba(255,255,255,.8)}
+.top-action:first-child{color:#506a54}
+.sidebar{
+  background:linear-gradient(180deg,#f0f2ec 0%,#eef1e9 100%);
+  border-right-color:#e1e6dc;padding:25px 17px 17px;
+}
+.brand{font-family:Georgia,"Times New Roman",serif;font-size:22px;letter-spacing:-1.1px;padding-bottom:31px}
+.brand-mark{width:31px;height:31px;border-radius:9px;box-shadow:0 3px 8px rgba(49,93,73,.17)}
+.new-chat{height:43px;border-radius:9px;font-size:12px}
+.nav-link{border-radius:8px;padding:11px 10px;font-size:11.5px}
+.nav-link.active{box-shadow:inset 2px 0 #64866a}
+.sidebar-label{font-size:8.5px;letter-spacing:1.35px}
+.history-search{border-radius:8px;background:#f8f9f5}
+.saved-chat{border-radius:7px}
+.conversation{padding:clamp(30px,5vh,58px) 28px 26px}
+.welcome{width:min(100%,700px);padding:clamp(0px,2vw,12px) 0 25px}
+.welcome-kicker{
+  display:inline-flex;align-items:center;gap:9px;margin-bottom:20px;
+  padding:7px 11px;border:1px solid #e3eae0;border-radius:999px;
+  background:rgba(255,255,255,.7);color:#648068;font-size:8px;letter-spacing:1.25px;
+}
+.welcome-kicker:before{content:"";width:6px;height:6px;border-radius:50%;background:#739678;box-shadow:0 0 0 3px #e8f0e6}
+.welcome h1{
+  max-width:630px;color:#26352a;font-size:clamp(44px,5.7vw,66px);
+  line-height:1.02;letter-spacing:-2.5px;
+}
+.welcome-copy{max-width:470px;margin:17px 0 33px;color:#788477;font-size:13px;line-height:1.8}
+.starter-list{grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}
+.starter{
+  position:relative;align-items:flex-start;flex-direction:column;gap:16px;
+  min-height:145px;padding:16px;border-color:#e6eae2;border-radius:12px;
+  background:rgba(255,255,255,.86);box-shadow:0 8px 25px rgba(47,67,46,.035);
+}
+.starter:hover{transform:translateY(-3px);border-color:#c4d3c2;background:#fff;box-shadow:0 13px 30px rgba(47,67,46,.08)}
+.starter-icon{width:36px;height:36px;flex-basis:36px;border-radius:10px;background:#edf3eb;font-size:16px}
+.starter-copy{gap:6px}
+.starter-copy strong{font-size:11px;color:#334437}
+.starter-copy small{font-size:10px;line-height:1.5;color:#879184}
+.starter-arrow{position:absolute;right:15px;top:22px;color:#a0ad9d}
+.privacy-line{margin-top:24px;font-size:9px;letter-spacing:.01em;color:#9aa397}
+.composer-wrap{
+  position:relative;z-index:3;width:min(100%,870px);
+  padding:14px 28px 20px;
+}
+.composer{
+  position:relative;padding:16px 16px 12px;border:1px solid #dfe6dc;
+  border-radius:15px;background:rgba(255,255,253,.96);
+  box-shadow:0 12px 35px rgba(42,62,43,.075),0 2px 5px rgba(42,62,43,.035);
+}
+.composer:focus-within{border-color:#a9bea9;box-shadow:0 0 0 4px rgba(110,147,111,.09),0 14px 36px rgba(42,62,43,.08)}
+.composer textarea{min-height:39px;padding:2px 1px;font-size:13px}
+.composer textarea::placeholder{color:#929d91}
+.composer-tools{margin-top:10px}
+.tool-button{border-radius:7px;padding:7px 10px;background:#f7f9f5}
+.send-button{width:34px;height:34px;border-radius:9px;font-size:18px;box-shadow:0 3px 8px rgba(49,93,73,.15)}
+.footer-note{margin-top:10px;font-size:9px;color:#9ba497}
+.has-messages{align-items:stretch;padding-top:28px;padding-bottom:10px}
+.messages{width:min(100%,800px);padding:4px 0 25px}
+.message{gap:13px;margin:27px 0}
+.message-avatar{width:30px;height:30px;flex-basis:30px;border-radius:10px;border-color:#dce7da;background:#edf3eb;font-size:14px}
+.message.user .message-avatar{border-radius:50%;background:#e9ece6}
+.message-content{padding-top:2px}
+.message-heading{margin:5px 0 9px;font-size:11px}
+.message-content p{font-size:13px;line-height:1.9;color:#465146}
+.message.assistant .message-content p{max-width:720px}
+.message.user .message-content{
+  padding:13px 16px;border:1px solid #e8ebe4;border-radius:4px 13px 13px 13px;
+  background:rgba(255,255,255,.72);
+}
+.message-copy{opacity:.65}
+.message-copy:hover{color:#426b57}
+.thinking{padding:10px 0}
+.conversation-tools{margin-left:43px}
+.conversation-tools button{border-radius:8px;padding:8px 11px}
+.workflow-panel{
+  position:relative;z-index:2;border-radius:13px;border-color:#e1e8df;
+  box-shadow:0 15px 38px rgba(40,61,42,.09);
+}
+.workflow-card{border-radius:9px;padding:12px}
+.toast{border-radius:10px;box-shadow:0 8px 24px rgba(30,45,31,.12)}
+@media(max-width:900px){
+  .starter-list{grid-template-columns:1fr;gap:8px}
+  .starter{min-height:70px;flex-direction:row;align-items:center;gap:12px;padding:12px 14px}
+  .starter-arrow{top:50%;transform:translateY(-50%)}
+  .starter-copy{gap:4px}
+}
+@media(max-width:720px){
+  .topbar{height:57px;flex-basis:57px;padding:0 15px}
+  .conversation{padding:34px 17px 10px}
+  .welcome{padding:0 0 16px}
+  .welcome-kicker{margin-bottom:17px;font-size:7.5px}
+  .welcome h1{font-size:clamp(39px,11vw,50px);letter-spacing:-1.8px}
+  .welcome-copy{margin:13px 0 24px;font-size:12px}
+  .starter{min-height:67px}
+  .composer-wrap{padding:10px 13px 14px}
+  .composer{padding:13px 12px 10px;border-radius:13px}
+  .composer textarea{font-size:13px}
+  .has-messages{padding:18px 13px 5px}
+  .messages{padding-top:0}
+  .message{margin:22px 0;gap:10px}
+  .message-content p{font-size:12.5px;line-height:1.8}
+  .message.user .message-content{padding:11px 12px}
+  .workflow-panel{border-radius:12px}
+}
+@media(prefers-reduced-motion:reduce){
+  .starter,.message,.welcome,.main-panel{animation:none!important;transition:none!important}
+}
