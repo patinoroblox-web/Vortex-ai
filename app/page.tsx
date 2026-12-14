@@ -3,22 +3,21 @@
 import { FormEvent, useEffect, useMemo, useState } from "react";
 
 type Message = { role: "user" | "assistant"; content: string };
-type SavedChat = { title: string; messages: Message[]; updatedAt?: number };
+type SavedChat = { title: string; messages: Message[]; updatedAt: number };
 
 const workflows = [
-  { icon: "✦", name: "Explain simply", prompt: "Explain this topic in simple language, using an example and a short summary: " },
-  { icon: "✍", name: "Write for me", prompt: "Help me create a clear, polished draft. Ask only if essential details are missing: " },
-  { icon: "⌘", name: "Code assistant", prompt: "Act as my coding partner. Explain the solution, provide clean code, and point out common mistakes: " },
-  { icon: "◷", name: "Plan my day", prompt: "Create a realistic, prioritized plan from these tasks. Include time blocks and breaks: " },
-  { icon: "◎", name: "Summarize", prompt: "Summarize the following into key points, action items, and a one-sentence takeaway: " },
-  { icon: "↗", name: "Brainstorm", prompt: "Brainstorm original, practical ideas. Group them by effort and impact: " },
+  { icon: "A", name: "Explain a topic", prompt: "Explain this in plain language, with a useful example: " },
+  { icon: "W", name: "Draft something", prompt: "Help me write this clearly and naturally: " },
+  { icon: "C", name: "Work through code", prompt: "Help me solve this coding problem. Explain your approach and show the code: " },
+  { icon: "P", name: "Make a plan", prompt: "Turn these tasks into a realistic plan with priorities and breaks: " },
+  { icon: "S", name: "Summarize", prompt: "Summarize this into the important points and next steps: " },
+  { icon: "I", name: "Find ideas", prompt: "Give me practical, original ideas for: " },
 ];
 
 const starters = [
-  { icon: "✦", title: "Learn something", prompt: "Explain how artificial intelligence works in simple terms." },
-  { icon: "✍", title: "Create content", prompt: "Help me write an engaging social media post." },
-  { icon: "⌘", title: "Build with code", prompt: "Help me build a simple responsive website." },
-  { icon: "↗", title: "Explore ideas", prompt: "Give me five creative project ideas I can start today." },
+  { title: "Understand something", detail: "Break down a difficult topic", prompt: "Explain how artificial intelligence works in simple terms." },
+  { title: "Write a first draft", detail: "Get words on the page", prompt: "Help me write a clear, engaging introduction about " },
+  { title: "Solve a problem", detail: "Think through it step by step", prompt: "Help me work through this problem: " },
 ];
 
 export default function Home() {
@@ -59,14 +58,14 @@ export default function Home() {
 
   function newChat() {
     if (messages.length) {
-      const title = messages.find((item) => item.role === "user")?.content.slice(0, 42) || "New conversation";
-      const next = [{ title, messages, updatedAt: Date.now() }, ...savedChats].slice(0, 30);
-      persistChats(next);
+      const title = messages.find((item) => item.role === "user")?.content.slice(0, 46) || "Untitled conversation";
+      persistChats([{ title, messages, updatedAt: Date.now() }, ...savedChats].slice(0, 30));
     }
     setMessages([]);
     setInput("");
     localStorage.removeItem("vortex-current-chat");
     setMenuOpen(false);
+    setWorkflowOpen(false);
   }
 
   function openChat(chat: SavedChat) {
@@ -79,8 +78,8 @@ export default function Home() {
     event?.preventDefault();
     const text = (preset ?? input).trim();
     if (!text || loading) return;
-    const nextMessages = [...messages, { role: "user" as const, content: text }];
-    setMessages(nextMessages);
+    const previous = messages.slice(-18);
+    setMessages([...messages, { role: "user", content: text }]);
     setInput("");
     setLoading(true);
     setWorkflowOpen(false);
@@ -88,14 +87,13 @@ export default function Home() {
       const response = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ message: text, history: messages.slice(-18) }),
+        body: JSON.stringify({ message: text, history: previous }),
       });
       const data = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(typeof data.error === "string" ? data.error : `Request failed (${response.status}). Please try again.`);
-      setMessages((current) => [...current, { role: "assistant", content: data.reply ?? "Vortex received an empty response. Please try again." }]);
+      if (!response.ok) throw new Error(typeof data.error === "string" ? data.error : "Something went wrong. Please try again.");
+      setMessages((current) => [...current, { role: "assistant", content: data.reply ?? "I couldn't get a response. Please try again." }]);
     } catch (error) {
-      const message = error instanceof Error ? error.message : "Vortex couldn't connect. Please try again.";
-      setMessages((current) => [...current, { role: "assistant", content: message }]);
+      setMessages((current) => [...current, { role: "assistant", content: error instanceof Error ? error.message : "Couldn't connect. Please try again." }]);
     } finally {
       setLoading(false);
     }
@@ -104,111 +102,112 @@ export default function Home() {
   async function copyText(text: string) {
     try {
       await navigator.clipboard.writeText(text);
-      setNotice("Copied to clipboard");
-      window.setTimeout(() => setNotice(""), 1800);
+      setNotice("Copied");
     } catch {
-      setNotice("Copy isn't available in this browser");
-      window.setTimeout(() => setNotice(""), 1800);
+      setNotice("Copy isn't available here");
     }
+    window.setTimeout(() => setNotice(""), 1600);
   }
 
   function exportChat() {
     if (!messages.length) return;
     const content = messages.map((m) => `${m.role === "user" ? "You" : "Vortex"}:\n${m.content}`).join("\n\n");
-    const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
+    const url = URL.createObjectURL(new Blob([content], { type: "text/plain;charset=utf-8" }));
     const link = document.createElement("a");
     link.href = url;
-    link.download = "vortex-conversation.txt";
+    link.download = "vortex-chat.txt";
     link.click();
     URL.revokeObjectURL(url);
   }
 
   function regenerate() {
-    const lastUser = [...messages].reverse().find((m) => m.role === "user");
-    if (!lastUser || loading) return;
-    const trimmed = messages.slice(0, messages.lastIndexOf(lastUser));
+    const index = messages.map((m) => m.role).lastIndexOf("user");
+    if (index < 0 || loading) return;
+    const lastUser = messages[index];
+    const trimmed = messages.slice(0, index);
     setMessages(trimmed);
     setInput(lastUser.content);
-    window.setTimeout(() => {
-      const form = document.getElementById("vortex-composer") as HTMLFormElement | null;
-      form?.requestSubmit();
-    }, 0);
+    window.setTimeout(() => document.getElementById("vortex-composer")?.requestSubmit(), 0);
   }
 
   return (
-    <main className="shell">
+    <main className="app-shell">
+      {menuOpen && <button className="mobile-scrim" aria-label="Close navigation" onClick={() => setMenuOpen(false)} />}
       <aside className={`sidebar ${menuOpen ? "sidebar-open" : ""}`}>
-        <a className="brand" href="/"><span className="brand-mark">V</span><span>vortex<span className="brand-light">.ai</span></span></a>
-        <button className="new-chat" onClick={newChat}><span>＋</span> New conversation <kbd>⌘ K</kbd></button>
-        <div className="side-label">YOUR WORKSPACE</div>
-        <a className="side-item active side-link" href="/"><span>◈</span> AI Chat</a>
-        <button className={`side-item side-action ${workflowOpen ? "selected" : ""}`} onClick={() => setWorkflowOpen(!workflowOpen)}><span>✧</span> AI Workflows <span className="side-count">6</span></button>
-        <a className="side-item side-link" href="/pricing"><span>◇</span> Plans & billing</a>
-        <div className="side-label recent-label">RECENT CONVERSATIONS</div>
-        <input className="history-search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="⌕  Search conversations" aria-label="Search conversations" />
+        <a className="brand" href="/" aria-label="Vortex home"><span className="brand-mark">v</span><span>vortex</span></a>
+        <button className="new-chat" onClick={newChat}><span>＋</span> New chat</button>
+        <div className="sidebar-label">WORKSPACE</div>
+        <a className="nav-link active" href="/"><span>▤</span> Conversations</a>
+        <button className={`nav-link ${workflowOpen ? "active" : ""}`} onClick={() => setWorkflowOpen(!workflowOpen)}><span>⌘</span> Quick tools <span className="nav-count">6</span></button>
+        <a className="nav-link" href="/pricing"><span>◇</span> Plans</a>
+        <div className="sidebar-label recent-label">RECENT</div>
+        <input className="history-search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search chats" aria-label="Search chats" />
         <div className="saved-chats">
-          {filteredChats.map((chat, index) => <button className="saved-chat" key={`${chat.title}-${index}`} onClick={() => openChat(chat)}>{chat.title}</button>)}
-          {filteredChats.length === 0 && <p className="empty-history">{search ? "No matching conversations" : "Your saved chats will appear here."}</p>}
+          {filteredChats.map((chat, index) => <button className="saved-chat" key={`${chat.updatedAt}-${index}`} onClick={() => openChat(chat)}>{chat.title}</button>)}
+          {!filteredChats.length && <p className="empty-history">{search ? "No chats found." : "Your conversations will show up here."}</p>}
         </div>
-        <div className="side-bottom">
-          <a className="upgrade-card" href="/pricing"><span className="upgrade-icon">✦</span><strong>Unlock more with Plus</strong><small>Explore Vortex plans <span>↗</span></small></a>
-          <div className="profile"><div className="avatar">V</div><div><strong>Vortex AI</strong><small>Personal workspace</small></div><span className="online-dot" /></div>
+        <div className="sidebar-bottom">
+          <div className="sidebar-note"><span className="note-mark">i</span><p>Your chats are saved in this browser on this device.</p></div>
+          <div className="sidebar-brandline"><span className="brand-mark small">v</span><span>Vortex</span><span className="version">Preview</span></div>
         </div>
       </aside>
 
       <section className="main-panel">
         <header className="topbar">
           <div className="topbar-left">
-            <button className="mobile-menu" onClick={() => setMenuOpen(!menuOpen)} aria-label="Toggle menu">☰</button>
-            <div className="model-pill"><span className="status-dot" /><span>Vortex Assistant</span><span className="model-tag">GEMINI</span></div>
+            <button className="mobile-menu" onClick={() => setMenuOpen(!menuOpen)} aria-label="Toggle navigation">☰</button>
+            <span className="breadcrumb">Workspace <span>/</span> <strong>Chat</strong></span>
           </div>
           <div className="topbar-actions">
-            {messages.length > 0 && <button className="top-action" onClick={exportChat} title="Export conversation">↓ <span>Export</span></button>}
-            <button className="top-action" onClick={() => copyText(window.location.href)} title="Copy page link">↗ <span>Share</span></button>
+            {messages.length > 0 && <button className="top-action" onClick={exportChat}>↓ <span>Export</span></button>}
+            <a className="top-action plans-link" href="/pricing">View plans</a>
           </div>
         </header>
 
-        <div className="conversation">
+        <div className={`conversation ${messages.length ? "has-messages" : ""}`}>
           {messages.length === 0 ? (
             <div className="welcome">
-              <div className="welcome-badge"><span className="status-dot" /> YOUR CREATIVE SPACE</div>
-              <div className="orb-wrap"><div className="orb"><span>V</span><i /></div></div>
-              <h1>Make room for<br /><span>what's possible.</span></h1>
-              <p className="welcome-copy">Think clearly. Create boldly. Get things done.<br className="desktop-break" /> Your next idea starts with a conversation.</p>
-              <div className="starter-heading">START WITH AN IDEA <span>✧</span></div>
-              <div className="suggestions">{starters.map((item) => <button className="suggestion" key={item.title} onClick={() => sendMessage(undefined, item.prompt)}><span className="suggestion-icon">{item.icon}</span><span className="suggestion-copy"><strong>{item.title}</strong><small>{item.prompt}</small></span><span className="suggestion-arrow">↗</span></button>)}</div>
+              <div className="welcome-kicker">A CLEARER WAY TO THINK THINGS THROUGH</div>
+              <h1>What’s on your mind?</h1>
+              <p className="welcome-copy">Ask a question, work through an idea, or get a first draft started.</p>
+              <div className="starter-list">
+                {starters.map((item) => <button className="starter" key={item.title} onClick={() => sendMessage(undefined, item.prompt)}>
+                  <span className="starter-icon">{item.title === "Understand something" ? "↗" : item.title === "Write a first draft" ? "✎" : "⌁"}</span>
+                  <span className="starter-copy"><strong>{item.title}</strong><small>{item.detail}</small></span>
+                  <span className="starter-arrow">→</span>
+                </button>)}
+              </div>
+              <p className="privacy-line">Useful answers start with good questions. Make yours a good one.</p>
             </div>
           ) : (
             <div className="messages">
-              {messages.map((message, index) => <div className={`message ${message.role}`} key={index}>
-                <div className="message-avatar">{message.role === "user" ? "You" : "V"}</div>
-                <div className="message-body">
-                  <div className="message-heading"><div className="message-name">{message.role === "user" ? "You" : "Vortex"}</div>{message.role === "assistant" && <button className="message-copy" onClick={() => copyText(message.content)} title="Copy response">▢</button>}</div>
+              {messages.map((message, index) => <article className={`message ${message.role}`} key={index}>
+                <div className="message-avatar">{message.role === "user" ? "Y" : "v"}</div>
+                <div className="message-content">
+                  <div className="message-heading"><strong>{message.role === "user" ? "You" : "Vortex"}</strong>{message.role === "assistant" && <button className="message-copy" onClick={() => copyText(message.content)} aria-label="Copy response">Copy</button>}</div>
                   <p>{message.content}</p>
                 </div>
-              </div>)}
-              {loading && <div className="message assistant"><div className="message-avatar">V</div><div className="message-body"><div className="message-name">Vortex</div><div className="thinking"><span /><span /><span /> <small>Vortex is thinking</small></div></div></div>}
-              {!loading && messages.some((m) => m.role === "assistant") && <div className="conversation-tools"><button onClick={regenerate}>↻ Regenerate response</button><button onClick={newChat}>＋ New conversation</button></div>}
+              </article>)}
+              {loading && <article className="message assistant"><div className="message-avatar">v</div><div className="message-content"><strong>Vortex</strong><div className="thinking"><span /><span /><span /><small>Thinking</small></div></div></article>}
+              {!loading && messages.some((m) => m.role === "assistant") && <div className="conversation-tools"><button onClick={regenerate}>↻ Try again</button><button onClick={newChat}>＋ New chat</button></div>}
             </div>
           )}
         </div>
 
         {workflowOpen && <section className="workflow-panel">
-          <div className="workflow-panel-head"><div><span className="workflow-kicker">VORTEX AUTOMATION</span><h2>What would you like to get done?</h2></div><button onClick={() => setWorkflowOpen(false)} aria-label="Close workflows">×</button></div>
-          <div className="workflow-grid">{workflows.map((item) => <button className="workflow-card" key={item.name} onClick={() => { setInput(item.prompt); setWorkflowOpen(false); document.querySelector<HTMLTextAreaElement>(".composer textarea")?.focus(); }}><span>{item.icon}</span><strong>{item.name}</strong><small>Start a guided AI task</small><b>↗</b></button>)}</div>
-          <p className="workflow-note">Choose a workflow, add your details, and send it to Vortex.</p>
+          <div className="workflow-panel-head"><div><span className="workflow-kicker">QUICK TOOLS</span><h2>A useful place to start</h2></div><button onClick={() => setWorkflowOpen(false)} aria-label="Close tools">×</button></div>
+          <div className="workflow-grid">{workflows.map((item) => <button className="workflow-card" key={item.name} onClick={() => { setInput(item.prompt); setWorkflowOpen(false); document.querySelector<HTMLTextAreaElement>(".composer textarea")?.focus(); }}><span>{item.icon}</span><strong>{item.name}</strong><small>Use a guided prompt</small></button>)}</div>
         </section>}
 
         <div className="composer-wrap">
           <form id="vortex-composer" className="composer" onSubmit={sendMessage}>
-            <textarea value={input} onChange={(event) => setInput(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); sendMessage(); } }} placeholder="Ask Vortex anything..." rows={1} />
+            <textarea value={input} onChange={(event) => setInput(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); sendMessage(); } }} placeholder="Message Vortex…" rows={1} aria-label="Message Vortex" />
             <div className="composer-tools">
-              <div className="composer-left"><button type="button" className={`tool-button ${workflowOpen ? "tool-active" : ""}`} onClick={() => setWorkflowOpen(!workflowOpen)} title="Open AI workflows">✧ <span>Workflows</span></button><span className="composer-hint">Enter to send · Shift + Enter for a new line</span></div>
+              <div className="composer-left"><button type="button" className={`tool-button ${workflowOpen ? "tool-active" : ""}`} onClick={() => setWorkflowOpen(!workflowOpen)}>＋ <span>Quick tools</span></button><span className="composer-hint">Enter to send · Shift + Enter for a new line</span></div>
               <button className="send-button" type="submit" disabled={!input.trim() || loading} aria-label="Send message">↑</button>
             </div>
           </form>
-          <div className="footer-note">VORTEX AI <span>•</span> BUILT FOR YOUR NEXT BIG IDEA</div>
+          <p className="footer-note">Vortex can make mistakes. Check important information.</p>
         </div>
         {notice && <div className="toast">{notice}</div>}
       </section>
