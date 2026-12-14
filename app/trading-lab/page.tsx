@@ -64,13 +64,32 @@ export default function TradingLab() {
 
   return (
     <main style={{ minHeight: "100vh", padding: "28px 18px 60px", backgroundImage: "radial-gradient(ellipse at 50% 0%, rgba(111,145,112,.09), transparent 55%)", background: "var(--background, #f5f6f1)", color: "var(--foreground, #263329)" }}>
-      <div style={{ maxWidth: 980, margin: "0 auto" }}>
+      <div style={{ maxWidth: 1180, margin: "0 auto" }}>
         <a href="/" style={{ color: "#55765d", textDecoration: "none", fontSize: 14 }}>← Back to Vortex</a>
         <header style={{ margin: "30px 0 28px" }}>
           <div style={{ color: "#aaa4ff", fontSize: 12, fontWeight: 700, letterSpacing: 2 }}>VORTEX WORKSPACE</div>
           <h1 style={{ fontSize: "clamp(32px, 6vw, 48px)", letterSpacing: -1.5, margin: "10px 0" }}>Trading Lab</h1>
           <p style={{ color: "var(--muted, #778276)", maxWidth: 650, lineHeight: 1.65 }}>Turn a trading lesson into a clear, testable rule set. Review the rules before testing them on historical data or a demo account.</p>
         </header>
+
+        <section aria-label="Live market chart" style={{ ...panel, marginBottom: 20, padding: 14, background: "linear-gradient(145deg, #101a20 0%, #111820 55%, #14251f 100%)", borderColor: "#263b39", color: "#e6f0ec", overflow: "hidden" }}>
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, flexWrap: "wrap", padding: "4px 4px 13px" }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+              <span style={{ width: 9, height: 9, borderRadius: 99, background: "#49d69b", boxShadow: "0 0 14px #49d69b", display: "inline-block" }} />
+              <div><div style={{ fontSize: 11, letterSpacing: 1.6, color: "#8ba9a1", fontWeight: 700 }}>MARKET TERMINAL</div><h2 style={{ margin: "3px 0 0", fontSize: 21, letterSpacing: -.5 }}>EUR / USD <span style={{ color: "#91a8a1", fontSize: 13, fontWeight: 500 }}>· Euro / US Dollar</span></h2></div>
+            </div>
+            <div style={{ display: "flex", gap: 7, alignItems: "center", flexWrap: "wrap" }}>
+              <span style={{ fontSize: 11, border: "1px solid #344b47", borderRadius: 8, padding: "7px 10px", color: "#b8ccc5" }}>5 MIN</span>
+              <span style={{ fontSize: 11, border: "1px solid #344b47", borderRadius: 8, padding: "7px 10px", color: "#b8ccc5" }}>TRADINGVIEW</span>
+            </div>
+          </div>
+          <div style={{ border: "1px solid #263b39", borderRadius: 12, overflow: "hidden", background: "#0d151a", minHeight: 440 }}>
+            <iframe title="TradingView EURUSD five minute interactive chart" src="https://s.tradingview.com/widgetembed/?frameElementId=vortex-eurusd-chart&symbol=FX%3AEURUSD&interval=5&hidesidetoolbar=0&symboledit=1&saveimage=1&toolbarbg=0d151a&studies=%5B%5D&theme=dark&style=1&timezone=Etc%2FUTC&withdateranges=1&hideideas=1&locale=en" style={{ display: "block", width: "100%", height: 470, border: 0 }} loading="lazy" allowFullScreen />
+          </div>
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, flexWrap: "wrap", padding: "11px 4px 2px", color: "#829a93", fontSize: 11 }}>
+            <span>Interactive chart · switch symbols and timeframes inside the chart</span><span>Market data supplied by TradingView; availability and delays depend on the feed.</span>
+          </div>
+        </section>
 
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(270px, 1fr))", gap: 14, marginBottom: 20 }}>
           {[["01", "Analyze a strategy", "Submit a video reference and its transcript. Vortex organizes the rules."], ["02", "Validate the rules", "Review entries, exits, indicators and risk conditions before testing."], ["03", "Test safely", "Historical backtesting and paper trading are planned next. No live orders are placed."]].map(([n, title, desc]) => (
