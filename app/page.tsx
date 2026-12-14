@@ -30,10 +30,14 @@ export default function Home() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ message: text }),
       });
-      const data = await response.json();
-      setMessages((current) => [...current, { role: "assistant", content: data.reply ?? "I couldn't generate a response. Please try again." }]);
-    } catch {
-      setMessages((current) => [...current, { role: "assistant", content: "The demo service is unavailable right now. Add an AI provider API key to enable live responses." }]);
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        throw new Error(typeof data.error === "string" ? data.error : `Request failed (${response.status}). Please try again.`);
+      }
+      setMessages((current) => [...current, { role: "assistant", content: data.reply ?? "Vortex received an empty response. Please try again." }]);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "Vortex couldn't connect. Please try again.";
+      setMessages((current) => [...current, { role: "assistant", content: message }]);
     } finally {
       setLoading(false);
     }
