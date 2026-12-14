@@ -50,7 +50,7 @@ export default function FacebookStudio() {
       <aside className={`fb-sidebar ${mobileNav ? "fb-sidebar-open" : ""}`}>
         <a href="/" className="fb-brand"><span className="fb-logo">v.</span><span>vortex<span className="fb-brand-sub">SOCIAL DESK</span></span></a>
         <div className="fb-workspace-label">PUBLISHING WORKSPACE</div>
-        <div className="fb-page-switch"><span className="fb-page-avatar">f</span><span><b>My Facebook Page</b><small>Not connected yet</small></span><span className="fb-chevron">⌄</span></div>
+        <div className="fb-page-switch"><span className="fb-page-avatar fb-facebook-3d" aria-label="Facebook logo"><span>f</span></span><span><b>My Facebook Page</b><small>Not connected yet</small></span><span className="fb-chevron">⌄</span></div>
         <div className="fb-nav-label">WORKSPACE</div>
         <nav className="fb-nav-list">{nav.map(([label, icon]) => <button key={label} onClick={() => changePage(label)} className={`fb-nav ${active === label ? "selected" : ""}`}><span className="fb-nav-icon">{icon}</span><span>{label}</span>{label === "Inbox" && <i>3</i>}{label === active && <b className="fb-nav-marker"/>}</button>)}</nav>
         <div className="fb-sidebar-bottom">
