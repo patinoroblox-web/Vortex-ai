@@ -127,7 +127,7 @@ export default function Home() {
     const trimmed = messages.slice(0, index);
     setMessages(trimmed);
     setInput(lastUser.content);
-    window.setTimeout(() => document.getElementById("vortex-composer")?.requestSubmit(), 0);
+    window.setTimeout(() => (document.getElementById("vortex-composer") as HTMLFormElement | null)?.requestSubmit(), 0);
   }
 
   return (
