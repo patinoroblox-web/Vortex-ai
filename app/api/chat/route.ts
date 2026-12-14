@@ -30,7 +30,7 @@ export async function POST(request: Request) {
           }))
       : [];
 
-    const apiKey = process.env.GEMINI_API_KEY;
+    const apiKey = process.env.GEMINI_API_KEY;\n    const systemPrompt = typeof body.systemPrompt === "string" ? body.systemPrompt.slice(0, 4000) : "You are Vortex, a helpful, clear, friendly AI assistant created by Vortex AI. Use the previous messages in this conversation to maintain context. Be honest, useful, and concise.";
     if (!apiKey) {
       return NextResponse.json(
         { error: "The Gemini API key is missing. Add GEMINI_API_KEY in Vercel, then redeploy." },
@@ -47,14 +47,14 @@ export async function POST(request: Request) {
     ];
 
     const upstream = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(apiKey)}`,
+      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
       {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           systemInstruction: {
             parts: [{
-              text: "You are Vortex, a helpful, clear, friendly AI assistant created by Vortex AI Technologies. Use the previous messages in this conversation to maintain context and remember details the user has shared in this chat. Do not claim to remember information that is not present in the conversation. Be honest, useful, and concise."
+              text: systemPrompt
             }]
           },
           contents,
