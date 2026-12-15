@@ -1,115 +1,130 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import "./video-editor.css";
 
-type Scene = { title: string; visual: string; narration: string; duration: number };
+type Clip = { id: number; name: string; src: string; duration: number; start: number; color: string };
+type TrackText = { id: number; text: string; start: number; duration: number };
 
 export default function VideoEditorPage() {
-  const [idea, setIdea] = useState("");
-  const [platform, setPlatform] = useState("TikTok / Reels / Shorts");
-  const [style, setStyle] = useState("3D animated");
-  const [length, setLength] = useState("60 seconds");
-  const [scenes, setScenes] = useState<Scene[]>([]);
-  const [copied, setCopied] = useState(false);
+  const [clips, setClips] = useState<Clip[]>([]);
+  const [texts, setTexts] = useState<TrackText[]>([]);
+  const [selected, setSelected] = useState<number | null>(null);
+  const [playhead, setPlayhead] = useState(0);
+  const [playing, setPlaying] = useState(false);
+  const [zoom, setZoom] = useState(1);
+  const [caption, setCaption] = useState("Your caption here");
+  const [projectName, setProjectName] = useState("Untitled project");
+  const [mediaUrl, setMediaUrl] = useState("");
+  const [mediaName, setMediaName] = useState("");
+  const [notice, setNotice] = useState("Import a video to start editing.");
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const fileRef = useRef<HTMLInputElement>(null);
+  const currentClip = clips.find(c => c.id === selected) ?? clips[0];
+  const duration = Math.max(30, ...clips.map(c => c.start + c.duration), ...texts.map(t => t.start + t.duration));
+  const selectedText = texts.find(t => t.id === selected);
+  const ruler = useMemo(() => Array.from({length: Math.ceil(duration / 5) + 1}, (_, i) => i * 5), [duration]);
 
-  const total = useMemo(() => scenes.reduce((sum, scene) => sum + scene.duration, 0), [scenes]);
-
-  function buildStoryboard() {
-    if (!idea.trim()) return;
-    const count = length === "30 seconds" ? 4 : length === "60 seconds" ? 8 : 12;
-    const duration = Number(length.split(" ")[0]) / count;
-    const beats = [
-      ["The hook", "Open with a striking close-up and an unexpected visual that makes viewers stop scrolling."],
-      ["Set the scene", "Reveal the setting, introduce the main subject, and establish the visual mood."],
-      ["The first turn", "Show the first important action or discovery with a clear camera move."],
-      ["Build tension", "Increase pace, add environmental movement, and make the stakes feel clear."],
-      ["The big moment", "Deliver the most visually memorable moment with dynamic framing."],
-      ["The reveal", "Show the consequence or surprising detail; keep the subject consistent."],
-      ["The payoff", "Resolve the central question with a satisfying final visual."],
-      ["The close", "End on a clean final image with space for a short call to action."]
-    ];
-    const generated = Array.from({ length: count }, (_, index) => {
-      const beat = beats[index % beats.length];
-      return {
-        title: beat[0],
-        visual: `${style} video. Story concept: ${idea.trim()}. Scene ${index + 1}: ${beat[1]} Consistent characters, detailed environment, cinematic lighting, smooth motion, vertical 9:16 composition, no embedded text.`,
-        narration: index === 0 ? `You won't believe what happens in this story: ${idea.trim()}.` : index === count - 1 ? "Follow for more stories and videos." : `Continue the story: ${beat[1]}`,
-        duration
-      };
+  function addFiles(files: FileList | null) {
+    if (!files) return;
+    const next = Array.from(files).filter(f => f.type.startsWith("video/") || f.type.startsWith("audio/"));
+    if (!next.length) { setNotice("Choose a video or audio file."); return; }
+    const added = next.map((file, i) => {
+      const src = URL.createObjectURL(file);
+      const id = Date.now() + i;
+      return { id, name: file.name, src, duration: 8, start: clips.length ? Math.max(...clips.map(c => c.start + c.duration)) : 0, color: ["#4f67bb","#8b5fbf","#327e86","#a56a49"][i % 4] };
     });
-    setScenes(generated);
+    setClips(old => [...old, ...added]);
+    setSelected(added[0].id);
+    setMediaUrl(added[0].src);
+    setMediaName(added[0].name);
+    setNotice("Media added. Select a clip to edit its timing.");
   }
 
-  function exportBrief() {
-    const content = [
-      "VORTEX AI VIDEO EDITOR — PRODUCTION BRIEF",
-      `Concept: ${idea}`, `Platform: ${platform}`, `Visual style: ${style}`,
-      `Target length: ${length}`, "",
-      ...scenes.map((scene, i) => [
-        `SCENE ${i + 1} — ${scene.title} (${scene.duration}s)`,
-        `VISUAL PROMPT: ${scene.visual}`, `VOICEOVER: ${scene.narration}`, ""
-      ].join("\n"))
-    ].join("\n");
-    const url = URL.createObjectURL(new Blob([content], { type: "text/plain;charset=utf-8" }));
-    const a = document.createElement("a");
-    a.href = url; a.download = "vortex-video-production-brief.txt"; a.click();
-    URL.revokeObjectURL(url);
+  function chooseClip(clip: Clip) {
+    setSelected(clip.id); setMediaUrl(clip.src); setMediaName(clip.name); setPlayhead(clip.start);
+    if (videoRef.current) { videoRef.current.src = clip.src; videoRef.current.currentTime = 0; }
   }
 
-  async function copyPrompt(prompt: string) {
-    try { await navigator.clipboard.writeText(prompt); setCopied(true); window.setTimeout(() => setCopied(false), 1500); } catch { setCopied(false); }
+  function updateClip(id: number, patch: Partial<Clip>) {
+    setClips(old => old.map(c => c.id === id ? {...c, ...patch} : c));
+  }
+
+  function moveClip(id: number, direction: -1 | 1) {
+    setClips(old => {
+      const index = old.findIndex(c => c.id === id), target = index + direction;
+      if (index < 0 || target < 0 || target >= old.length) return old;
+      const copy = [...old]; [copy[index], copy[target]] = [copy[target], copy[index]];
+      let cursor = 0;
+      return copy.map(c => { const moved = {...c, start: cursor}; cursor += c.duration; return moved; });
+    });
+  }
+
+  function addCaption() {
+    if (!caption.trim()) return;
+    const item = {id: Date.now(), text: caption.trim(), start: playhead, duration: 4};
+    setTexts(old => [...old, item]); setSelected(item.id); setNotice("Caption added to the text track.");
+  }
+
+  function seek(value: number) {
+    setPlayhead(value);
+    const active = clips.find(c => value >= c.start && value <= c.start + c.duration);
+    if (active && active.id !== selected) chooseClip(active);
+    if (videoRef.current) videoRef.current.currentTime = Math.max(0, value - (active?.start ?? 0));
+  }
+
+  function togglePlay() {
+    if (!videoRef.current || !mediaUrl) { setNotice("Import a video clip before playback."); return; }
+    if (playing) { videoRef.current.pause(); setPlaying(false); }
+    else { void videoRef.current.play().then(() => setPlaying(true)).catch(() => setNotice("This video format could not be previewed in your browser.")); }
+  }
+
+  function downloadProject() {
+    const data = {projectName, duration, clips: clips.map(({id,name,duration,start}) => ({id,name,duration,start})), captions: texts};
+    const blob = new Blob([JSON.stringify(data, null, 2)], {type:"application/json"});
+    const url = URL.createObjectURL(blob); const a = document.createElement("a");
+    a.href=url; a.download="vortex-edit-project.json"; a.click(); URL.revokeObjectURL(url);
   }
 
   return (
-    <main className="ve-shell">
+    <main className="ve-shell ve-editor-shell">
       <aside className="ve-sidebar">
-        <a href="/" className="ve-brand"><span>v</span> vortex</a>
-        <div className="ve-side-label">WORKSPACE</div>
-        <a href="/" className="ve-nav">▤ <span>Conversations</span></a>
-        <a href="/youtube-studio" className="ve-nav">▶ <span>YouTube Studio</span></a>
-        <a href="/facebook-studio" className="ve-nav">◎ <span>Facebook Studio</span></a>
-        <a href="/trading-lab" className="ve-nav">↗ <span>Trading Lab</span></a>
-        <a href="/video-editor" className="ve-nav ve-current">▣ <span>AI Video Editor</span><i>NEW</i></a>
-        <div className="ve-sidebar-bottom"><span className="ve-status-dot" /> Studio workspace</div>
+        <a href="/" className="ve-brand"><span>v</span> vortex</a><div className="ve-side-label">WORKSPACE</div>
+        <a href="/" className="ve-nav">▤ <span>Conversations</span></a><a href="/youtube-studio" className="ve-nav">▶ <span>YouTube Studio</span></a><a href="/facebook-studio" className="ve-nav">◎ <span>Facebook Studio</span></a><a href="/trading-lab" className="ve-nav">↗ <span>Trading Lab</span></a><a href="/video-editor" className="ve-nav ve-current">▣ <span>AI Video Editor</span><i>EDIT</i></a>
+        <div className="ve-sidebar-bottom"><span className="ve-status-dot"/> Local editing workspace</div>
       </aside>
-      <section className="ve-main">
-        <header className="ve-top"><div><span>VORTEX CREATIVE</span><h1>AI Video Editor</h1></div><a href="/">← Back to Vortex</a></header>
-        <section className="ve-hero">
-          <div className="ve-hero-copy"><div className="ve-eyebrow"><span className="ve-live-dot" /> CREATIVE STUDIO</div><h2>From a spark<br />to a <em>story.</em></h2><p>Plan short-form videos, shape every scene, and prepare a production brief from one workspace.</p><div className="ve-hero-tags"><span>✦ Storyboards</span><span>◉ Scene prompts</span><span>♫ Voiceover</span></div></div>
-          <div className="ve-orb-art" aria-hidden="true"><div className="ve-orb-ring ring-one"/><div className="ve-orb-ring ring-two"/><div className="ve-orb"><span>V</span></div><b className="ve-float-card card-a">✦ <small>STORY</small></b><b className="ve-float-card card-b">▶ <small>SCENE</small></b><b className="ve-float-card card-c">♫ <small>AUDIO</small></b></div>
-        </section>
-        <div className="ve-content-grid">
-          <section className="ve-panel ve-create">
-            <div className="ve-panel-heading"><div><span className="ve-step">01 / BRIEF</span><h3>What are we creating?</h3><p>Describe the video idea. Vortex will turn it into a scene-by-scene planning brief.</p></div><span className="ve-heading-icon">✎</span></div>
-            <label className="ve-label" htmlFor="ve-idea">VIDEO IDEA</label>
-            <textarea id="ve-idea" value={idea} onChange={e => setIdea(e.target.value)} placeholder="Example: A tiny astronaut discovers a glowing underwater city..." rows={4}/>
-            <div className="ve-options">
-              <label><span className="ve-label">PUBLISH TO</span><select value={platform} onChange={e => setPlatform(e.target.value)}><option>TikTok / Reels / Shorts</option><option>YouTube landscape</option><option>Facebook video</option><option>Square social video</option></select></label>
-              <label><span className="ve-label">VISUAL STYLE</span><select value={style} onChange={e => setStyle(e.target.value)}><option>3D animated</option><option>Photorealistic cinematic</option><option>2D illustrated comic</option><option>3D cartoon / family animation</option><option>Documentary</option></select></label>
-              <label className="ve-length"><span className="ve-label">VIDEO LENGTH</span><select value={length} onChange={e => setLength(e.target.value)}><option>30 seconds</option><option>60 seconds</option><option>90 seconds</option></select></label>
+      <section className="ve-main ve-editor-main">
+        <header className="ve-top ve-editor-top"><div><span>VORTEX CREATIVE / EDITOR</span><input aria-label="Project name" value={projectName} onChange={e=>setProjectName(e.target.value)}/></div><div className="ve-top-actions"><span className="ve-save-state">● Project on this device</span><button className="ve-export" onClick={downloadProject}>Save project</button><a href="/">Exit editor</a></div></header>
+        <div className="ve-editor-workspace">
+          <section className="ve-preview-column">
+            <div className="ve-preview-head"><b>PLAYER</b><span>{mediaName || "Preview monitor"}</span><span className="ve-preview-resolution">FIT · 9:16</span></div>
+            <div className="ve-preview-stage">
+              {mediaUrl ? <video ref={videoRef} src={mediaUrl} onTimeUpdate={e=>{const v=e.currentTarget; if(currentClip) setPlayhead(currentClip.start+v.currentTime);}} onEnded={()=>setPlaying(false)} playsInline /> : <div className="ve-preview-placeholder"><div className="ve-placeholder-mark">V</div><b>Your video preview</b><span>Import footage to see it here</span><button onClick={()=>fileRef.current?.click()}>＋ Import media</button></div>}
+              {texts.filter(t=>t.start<=playhead && t.start+t.duration>=playhead).map(t=><div className="ve-preview-caption" key={t.id}>{t.text}</div>)}
             </div>
-            <button className="ve-primary" onClick={buildStoryboard} disabled={!idea.trim()}>✦ Build my storyboard <span>→</span></button>
-            <p className="ve-disclaimer">Storyboard planning is available now. AI media generation and automatic MP4 rendering are not connected yet.</p>
+            <div className="ve-player-controls"><button onClick={()=>seek(0)} title="Go to start">|◀</button><button className="ve-play" onClick={togglePlay}>{playing?"Ⅱ":"▶"}</button><button onClick={()=>seek(Math.min(duration,playhead+5))}>▶|</button><span>{playhead.toFixed(1)}s / {duration.toFixed(0)}s</span><input aria-label="Playback position" type="range" min="0" max={duration} step=".1" value={Math.min(playhead,duration)} onChange={e=>seek(Number(e.target.value))}/></div>
+            <div className="ve-tools-strip"><button onClick={()=>fileRef.current?.click()}>＋ Import</button><button onClick={addCaption}>T Add text</button><button onClick={()=>currentClip && moveClip(currentClip.id,-1)}>↤ Move left</button><button onClick={()=>currentClip && moveClip(currentClip.id,1)}>Move right ↦</button></div>
           </section>
-          <section className="ve-panel ve-pipeline">
-            <div className="ve-panel-heading"><div><span className="ve-step">02 / WORKFLOW</span><h3>Production pipeline</h3><p>Your planned video moves through these stages.</p></div></div>
-            <div className="ve-pipeline-list">
-              {[
-                ["01","Script & story","Build the hook, beats and ending","✎"],
-                ["02","Scene creation","Prepare visual prompts per shot","▧"],
-                ["03","Voice & sound","Plan narration, music and effects","♫"],
-                ["04","Edit & captions","Arrange clips, transitions and subtitles","▤"],
-                ["05","Export","Prepare a platform-ready MP4","↗"]
-              ].map((item, i) => <div className="ve-pipeline-step" key={item[0]}><span className="ve-pipeline-icon">{item[3]}</span><div><b>{item[1]}</b><small>{item[2]}</small></div><span className="ve-pipeline-number">{item[0]}</span>{i < 4 && <span className="ve-pipeline-line"/>}</div>)}
-            </div>
-          </section>
+          <aside className="ve-inspector">
+            <div className="ve-inspector-tabs"><b>EDIT</b><span>DETAILS</span></div>
+            {selectedText ? <><div className="ve-inspector-title">Text layer</div><label className="ve-label">CAPTION</label><textarea value={selectedText.text} onChange={e=>setTexts(old=>old.map(t=>t.id===selectedText.id?{...t,text:e.target.value}:t))}/><label className="ve-label">START TIME · SEC</label><input type="number" min="0" value={selectedText.start} onChange={e=>setTexts(old=>old.map(t=>t.id===selectedText.id?{...t,start:Number(e.target.value)}:t))}/><label className="ve-label">DURATION · SEC</label><input type="number" min=".5" value={selectedText.duration} onChange={e=>setTexts(old=>old.map(t=>t.id===selectedText.id?{...t,duration:Math.max(.5,Number(e.target.value))}:t))}/><button className="ve-danger" onClick={()=>{setTexts(old=>old.filter(t=>t.id!==selectedText.id));setSelected(null)}}>Delete text layer</button></> : currentClip ? <><div className="ve-inspector-title">Clip properties</div><div className="ve-property-name">{currentClip.name}</div><label className="ve-label">TIMELINE POSITION · SEC</label><input type="number" min="0" value={currentClip.start} onChange={e=>updateClip(currentClip.id,{start:Math.max(0,Number(e.target.value))})}/><label className="ve-label">CLIP LENGTH · SEC</label><input type="number" min=".5" step=".5" value={currentClip.duration} onChange={e=>updateClip(currentClip.id,{duration:Math.max(.5,Number(e.target.value))})}/><button className="ve-danger" onClick={()=>{setClips(old=>old.filter(c=>c.id!==currentClip.id));setSelected(null);setMediaUrl("");setMediaName("");setNotice("Clip removed from timeline.")}}>Remove clip</button></> : <div className="ve-inspector-empty">Select a clip or text layer in the timeline to edit its properties.</div>}
+            <div className="ve-inspector-divider"/><div className="ve-inspector-title">Add caption</div><textarea value={caption} onChange={e=>setCaption(e.target.value)} placeholder="Type a title or subtitle..."/><button className="ve-secondary" onClick={addCaption}>＋ Add to text track</button>
+            <div className="ve-notice">{notice}</div>
+          </aside>
         </div>
-        <section className="ve-scenes">
-          <div className="ve-scenes-head"><div><span className="ve-step">03 / STORYBOARD</span><h3>Your scene timeline</h3><p>{scenes.length ? `${scenes.length} scenes · ${total} seconds · ${platform}` : "Your scenes will appear here after you build a storyboard."}</p></div>{scenes.length > 0 && <button className="ve-export" onClick={exportBrief}>↓ Export production brief</button>}</div>
-          {scenes.length === 0 ? <div className="ve-empty"><div className="ve-empty-icon">▧</div><b>Your timeline is waiting</b><span>Add an idea above to create your first storyboard.</span></div> : <div className="ve-scene-grid">{scenes.map((scene, index) => <article className="ve-scene-card" key={index}><div className="ve-scene-visual"><span>SCENE {String(index + 1).padStart(2,"0")}</span><b>{["✦","◈","⌁","◉","✧","▧","✺","↗"][index % 8]}</b><small>{scene.duration}s</small></div><div className="ve-scene-body"><h4>{scene.title}</h4><p>{scene.visual}</p><div className="ve-voice"><span>♫ VOICEOVER</span>{scene.narration}</div><button onClick={() => copyPrompt(scene.visual)}>Copy scene prompt ↗</button></div></article>)}</div>}
+        <section className="ve-timeline-panel">
+          <div className="ve-timeline-toolbar"><div><b>TIMELINE</b><span>{clips.length} video · {texts.length} text layers</span></div><div className="ve-timeline-actions"><button onClick={()=>fileRef.current?.click()}>＋ Add media</button><label>Zoom <input type="range" min=".6" max="2.2" step=".1" value={zoom} onChange={e=>setZoom(Number(e.target.value))}/></label></div></div>
+          <div className="ve-timeline-scroll">
+            <div className="ve-ruler"><div className="ve-track-label">TIME</div><div className="ve-ruler-scale">{ruler.map(t=><span key={t} style={{left:(t*zoom*12)+"px"}}>{t}s</span>)}</div></div>
+            <div className="ve-track-row"><div className="ve-track-label"><b>VIDEO</b><small>▣</small></div><div className="ve-track-lane">{clips.map((clip,i)=><button key={clip.id} className={"ve-timeline-clip "+(selected===clip.id?"ve-clip-selected":"")} style={{left:clip.start*zoom*12,width:Math.max(62,clip.duration*zoom*12),background:clip.color}} onClick={()=>chooseClip(clip)}><span>▧ {clip.name}</span><small>{clip.duration}s</small><i>{i+1}</i></button>)}</div></div>
+            <div className="ve-track-row"><div className="ve-track-label"><b>TEXT</b><small>T</small></div><div className="ve-track-lane">{texts.map(t=><button key={t.id} className={"ve-timeline-text "+(selected===t.id?"ve-clip-selected":"")} style={{left:t.start*zoom*12,width:Math.max(55,t.duration*zoom*12)}} onClick={()=>{setSelected(t.id);setPlayhead(t.start)}}>T · {t.text}</button>)}</div></div>
+            <div className="ve-track-row"><div className="ve-track-label"><b>AUDIO</b><small>♫</small></div><div className="ve-track-lane"><div className="ve-audio-empty">Import an audio file to add a soundtrack</div></div></div>
+            <div className="ve-playhead" style={{left:"142px",transform:`translateX(${playhead*zoom*12}px)`}}><span/><i/></div>
+          </div>
+          <div className="ve-timeline-footer"><span>Drag-free controls · Select a clip, then adjust its timing in the inspector</span><span>{notice}</span></div>
         </section>
-        <footer className="ve-footer"><span>VORTEX AI TECHNOLOGIES</span><span>{copied ? "Prompt copied" : "Made for creators · Mobile friendly"}</span></footer>
+        <input ref={fileRef} type="file" accept="video/*,audio/*" multiple hidden onChange={e=>addFiles(e.target.files)}/>
+        <footer className="ve-footer"><span>VORTEX AI TECHNOLOGIES</span><span>CapCut-inspired editing workspace · Browser preview</span></footer>
       </section>
     </main>
   );
