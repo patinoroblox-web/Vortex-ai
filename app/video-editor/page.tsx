@@ -60,6 +60,38 @@ export default function VideoEditorPage() {
     });
   }
 
+  function splitCurrentClip() {
+    if (!currentClip) { setNotice("Select a clip before splitting."); return; }
+    const cut = playhead - currentClip.start;
+    if (cut < 0.5 || currentClip.duration - cut < 0.5) {
+      setNotice("Move the playhead at least 0.5 seconds inside the selected clip.");
+      return;
+    }
+    const right = { ...currentClip, id: Date.now(), name: currentClip.name + " (split)", start: playhead, duration: currentClip.duration - cut };
+    updateClip(currentClip.id, { duration: cut });
+    setClips(old => [...old, right].sort((a,b) => a.start - b.start));
+    setNotice("Clip split at the playhead. Both pieces can be moved independently.");
+  }
+
+  function duplicateCurrentClip() {
+    if (!currentClip) return;
+    const copy = { ...currentClip, id: Date.now(), name: currentClip.name + " copy", start: currentClip.start + currentClip.duration };
+    setClips(old => [...old, copy]);
+    setSelected(copy.id);
+    setNotice("Clip duplicated after the original.");
+  }
+
+  function dropClip(event: React.DragEvent<HTMLDivElement>) {
+    event.preventDefault();
+    const id = Number(event.dataTransfer.getData("text/vortex-clip"));
+    const lane = event.currentTarget.getBoundingClientRect();
+    const nextStart = Math.max(0, Math.round(((event.clientX - lane.left) / (12 * zoom)) * 10) / 10);
+    if (id) {
+      updateClip(id, { start: nextStart });
+      setNotice("Clip repositioned on the timeline.");
+    }
+  }
+
   function addCaption() {
     if (!caption.trim()) return;
     const item = {id: Date.now(), text: caption.trim(), start: playhead, duration: 4};
@@ -103,7 +135,7 @@ export default function VideoEditorPage() {
               {texts.filter(t=>t.start<=playhead && t.start+t.duration>=playhead).map(t=><div className="ve-preview-caption" key={t.id}>{t.text}</div>)}
             </div>
             <div className="ve-player-controls"><button onClick={()=>seek(0)} title="Go to start">|◀</button><button className="ve-play" onClick={togglePlay}>{playing?"Ⅱ":"▶"}</button><button onClick={()=>seek(Math.min(duration,playhead+5))}>▶|</button><span>{playhead.toFixed(1)}s / {duration.toFixed(0)}s</span><input aria-label="Playback position" type="range" min="0" max={duration} step=".1" value={Math.min(playhead,duration)} onChange={e=>seek(Number(e.target.value))}/></div>
-            <div className="ve-tools-strip"><button onClick={()=>fileRef.current?.click()}>＋ Import</button><button onClick={addCaption}>T Add text</button><button onClick={()=>currentClip && moveClip(currentClip.id,-1)}>↤ Move left</button><button onClick={()=>currentClip && moveClip(currentClip.id,1)}>Move right ↦</button></div>
+            <div className="ve-tools-strip"><button onClick={()=>fileRef.current?.click()}>＋ Import</button><button onClick={addCaption}>T Add text</button><button onClick={splitCurrentClip}>✂ Split at playhead</button><button onClick={duplicateCurrentClip}>▣ Duplicate</button><button onClick={()=>currentClip && moveClip(currentClip.id,-1)}>↤ Move left</button><button onClick={()=>currentClip && moveClip(currentClip.id,1)}>Move right ↦</button></div>
           </section>
           <aside className="ve-inspector">
             <div className="ve-inspector-tabs"><b>EDIT</b><span>DETAILS</span></div>
@@ -116,12 +148,12 @@ export default function VideoEditorPage() {
           <div className="ve-timeline-toolbar"><div><b>TIMELINE</b><span>{clips.length} video · {texts.length} text layers</span></div><div className="ve-timeline-actions"><button onClick={()=>fileRef.current?.click()}>＋ Add media</button><label>Zoom <input type="range" min=".6" max="2.2" step=".1" value={zoom} onChange={e=>setZoom(Number(e.target.value))}/></label></div></div>
           <div className="ve-timeline-scroll">
             <div className="ve-ruler"><div className="ve-track-label">TIME</div><div className="ve-ruler-scale">{ruler.map(t=><span key={t} style={{left:(t*zoom*12)+"px"}}>{t}s</span>)}</div></div>
-            <div className="ve-track-row"><div className="ve-track-label"><b>VIDEO</b><small>▣</small></div><div className="ve-track-lane">{clips.map((clip,i)=><button key={clip.id} className={"ve-timeline-clip "+(selected===clip.id?"ve-clip-selected":"")} style={{left:clip.start*zoom*12,width:Math.max(62,clip.duration*zoom*12),background:clip.color}} onClick={()=>chooseClip(clip)}><span>▧ {clip.name}</span><small>{clip.duration}s</small><i>{i+1}</i></button>)}</div></div>
+            <div className="ve-track-row"><div className="ve-track-label"><b>VIDEO</b><small>▣</small></div><div className="ve-track-lane" onDragOver={e=>e.preventDefault()} onDrop={dropClip}>{clips.map((clip,i)=><button key={clip.id} draggable onDragStart={e=>e.dataTransfer.setData("text/vortex-clip",String(clip.id))} className={"ve-timeline-clip "+(selected===clip.id?"ve-clip-selected":"")} style={{left:clip.start*zoom*12,width:Math.max(62,clip.duration*zoom*12),background:clip.color}} onClick={()=>chooseClip(clip)} title="Tap to select · Drag to reposition"><span>⠿ {clip.name}</span><small>{clip.duration.toFixed(1)}s</small><i>{i+1}</i></button>)}</div></div>
             <div className="ve-track-row"><div className="ve-track-label"><b>TEXT</b><small>T</small></div><div className="ve-track-lane">{texts.map(t=><button key={t.id} className={"ve-timeline-text "+(selected===t.id?"ve-clip-selected":"")} style={{left:t.start*zoom*12,width:Math.max(55,t.duration*zoom*12)}} onClick={()=>{setSelected(t.id);setPlayhead(t.start)}}>T · {t.text}</button>)}</div></div>
             <div className="ve-track-row"><div className="ve-track-label"><b>AUDIO</b><small>♫</small></div><div className="ve-track-lane"><div className="ve-audio-empty">Import an audio file to add a soundtrack</div></div></div>
             <div className="ve-playhead" style={{left:"142px",transform:`translateX(${playhead*zoom*12}px)`}}><span/><i/></div>
           </div>
-          <div className="ve-timeline-footer"><span>Drag-free controls · Select a clip, then adjust its timing in the inspector</span><span>{notice}</span></div>
+          <div className="ve-timeline-footer"><span>Drag clips to reposition · Split, duplicate, and fine-tune in the inspector</span><span>{notice}</span></div>
         </section>
         <input ref={fileRef} type="file" accept="video/*,audio/*" multiple hidden onChange={e=>addFiles(e.target.files)}/>
         <footer className="ve-footer"><span>VORTEX AI TECHNOLOGIES</span><span>CapCut-inspired editing workspace · Browser preview</span></footer>
