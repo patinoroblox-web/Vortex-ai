@@ -142,6 +142,7 @@ export default function Home() {
         <a className="nav-link" href="/facebook-studio"><span>◎</span> Facebook Studio <span className="nav-count">New</span></a>
         <a className="nav-link" href="/youtube-studio"><span>▶</span> YouTube Studio <span className="nav-count">New</span></a>
         <a className="nav-link" href="/trading-lab"><span>↗</span> Trading Lab <span className="nav-count">New</span></a>
+        <a className="nav-link" href="/video-editor"><span>▣</span> AI Video Editor <span className="nav-count">New</span></a>
         <a className="nav-link" href="/pricing"><span>◇</span> Plans</a>
         <div className="sidebar-label recent-label">RECENT</div>
         <input className="history-search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search chats" aria-label="Search chats" />
